@@ -1,0 +1,40 @@
+name: IMF agricultural FX
+on:
+  push:
+    paths:
+      - '.github/workflows/agricultural-fx-imf.yml'
+  workflow_dispatch:
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          mkdir -p fx
+          python - <<'PY'
+          import urllib.request,json,pathlib,time
+          # DBnomics mirrors IMF International Financial Statistics; preserve provider metadata.
+          countries=['BO','BR','CL','CO','CR','DO','EC','SV','GT','HT','HN','MX','NI','PA','PE']
+          report=[]
+          for country in countries:
+              for freq in ['M','A']:
+                  code=f'{freq}.{country}.ENDA_XDC_USD_RATE'
+                  url='https://api.db.nomics.world/v22/series/IMF/IFS/'+code+'?observations=1'
+                  for attempt in range(2):
+                      try:
+                          with urllib.request.urlopen(url,timeout=35) as response: data=json.load(response)
+                          docs=data.get('series',{}).get('docs',[])
+                          if not docs or not any(v is not None for v in docs[0].get('value',[])): raise ValueError('No observations')
+                          pathlib.Path('fx',code+'.json').write_text(json.dumps(data))
+                          report.append({'series':code,'source':url,'observations':sum(v is not None for v in docs[0]['value']),'status':'downloaded'})
+                          break
+                      except Exception as e:
+                          if attempt==1: report.append({'series':code,'source':url,'status':'failed','error':str(e)})
+                          else: time.sleep(2)
+          pathlib.Path('fx/manifest.json').write_text(json.dumps(report,indent=2))
+          print('FX coverage',json.dumps(report))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: imf-agricultural-fx
+          path: fx
+      - run: python -c "import json; assert all(x['status']=='downloaded' for x in json.load(open('fx/manifest.json'))), 'Incomplete source coverage'"
