@@ -8,4 +8,4 @@ function normalizeOriginalCurrency(observation,fx=null){
  return {...original,usdValue:value/fx.localPerUSD,fx:{...fx},conversionStatus:'converted'};
 }
 
-export function normalizeCurrency(observation,fx=null){const r=normalizeOriginalCurrency(observation,fx);return {...r,betriaxDollarValue:r.usdValue,betriaxDollarUnit:'dólares (Betriax)',referenceCurrency:'USD'};}
+export function normalizeCurrency(observation,fx=null){const r=normalizeOriginalCurrency(observation,fx);return {...r,betriaxDollarValue:r.usdValue,betriaxDollarUnit:'dólar (Banco Mundial NO Betriax)',referenceCurrency:'USD'};}
