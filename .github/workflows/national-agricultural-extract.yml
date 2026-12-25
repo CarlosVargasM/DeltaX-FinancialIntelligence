@@ -1,0 +1,80 @@
+name: National agricultural numeric extraction
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/national-agricultural-extract.yml'
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: national-agricultural-publications
+          run-id: 51797093157
+          github-token: ${{ github.token }}
+          path: original
+      - run: pip install openpyxl xlrd pdfplumber
+      - run: |
+          python - <<'PY'
+          import pathlib,json,csv,hashlib,datetime,math,collections,zipfile
+          import openpyxl,xlrd,pdfplumber
+          root=pathlib.Path('original');out=pathlib.Path('extracted');out.mkdir(exist_ok=True)
+          manifest=json.loads((root/'manifest.json').read_text())
+          sources=collections.defaultdict(list)
+          for s in manifest:
+              for f in s['files']:
+                  if 'file' in f:sources[f['file']].append({'country':s['country'],'agency':s['agency'],'url':f['url'],'sha256':f['sha256'],'kind':s['kind']})
+          report=[]
+          def clean(v):
+              if isinstance(v,(datetime.date,datetime.datetime)):return v.isoformat()
+              if isinstance(v,float) and not math.isfinite(v):return None
+              return v
+          for name,refs in sources.items():
+              p=root/name;item={'file':name,'sources':refs,'tables':[]}
+              try:
+                  assert hashlib.sha256(p.read_bytes()).hexdigest()==refs[0]['sha256']
+                  def save(label,rows):
+                      rows=[[clean(v) for v in row] for row in rows]
+                      rows=[row for row in rows if any(v is not None and v!='' for v in row)]
+                      if not rows:return
+                      target=out/(p.stem+'-'+str(len(item['tables']))+'.json')
+                      target.write_text(json.dumps({'label':label,'sources':refs,'rows':rows},ensure_ascii=False,default=str))
+                      item['tables'].append({'label':label,'rows':len(rows),'numericCells':sum(isinstance(v,(int,float)) and not isinstance(v,bool) for row in rows for v in row),'file':target.name})
+                  if p.suffix=='.xlsx':
+                      w=openpyxl.load_workbook(p,read_only=True,data_only=True)
+                      for s in w:save(s.title,s.values)
+                      w.close()
+                  elif p.suffix=='.xls':
+                      w=xlrd.open_workbook(p)
+                      for s in w.sheets():save(s.name,(s.row_values(i) for i in range(s.nrows)))
+                  elif p.suffix=='.csv':
+                      raw=p.read_bytes()
+                      try:t=raw.decode('utf-8-sig')
+                      except UnicodeDecodeError:t=raw.decode('cp1252')
+                      save('CSV',csv.reader(t.splitlines(),csv.Sniffer().sniff(t[:8192])))
+                  elif p.suffix=='.pdf':
+                      with pdfplumber.open(p) as pdf:
+                          for i,page in enumerate(pdf.pages):
+                              for k,table in enumerate(page.extract_tables()):save('page '+str(i+1)+' table '+str(k+1),table)
+                  elif p.suffix=='.zip':
+                      with zipfile.ZipFile(p) as z:item['members']=z.namelist()
+                      item['status']='archive_pending'
+                  item.setdefault('status','extracted' if item['tables'] else 'no_tables')
+              except Exception as e:item['status']='error';item['error']=str(e)
+              report.append(item)
+          (out/'manifest.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print('EXTRACTION',json.dumps({'files':len(report),'status':dict(collections.Counter(x['status'] for x in report)),'tables':sum(len(x['tables']) for x in report),'rows':sum(t['rows'] for x in report for t in x['tables'])}))
+          assert any(x['tables'] for x in report)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: national-agricultural-extracted
+          path: extracted/
