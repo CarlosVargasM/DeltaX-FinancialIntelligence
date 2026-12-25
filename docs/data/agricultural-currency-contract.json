@@ -1,7 +1,7 @@
 {
   "version": 1,
   "reference": {
-    "label": "dólares (Betriax)",
+    "label": "dólar (Banco Mundial NO Betriax)",
     "currency": "USD",
     "parity": 1
   },
