@@ -12,7 +12,7 @@ jobs:
           mkdir -p fx
           python - <<'PY'
           import urllib.request,json,pathlib,math,time
-          countries={'BOL':'BOB','BRA':'BRL','CHL':'CLP','COL':'COP','CRI':'CRC','DOM':'DOP','ECU':'USD','SLV':'USD','GTM':'GTQ','HTI':'HTG','HND':'HNL','MEX':'MXN','NIC':'NIO','PAN':'PAB','PER':'PEN'}
+          countries={'BOL':'BOB','BRA':'BRL','CHL':'CLP','COL':'COP','CRI':'CRC','DOM':'DOP','ECU':'USD','SLV':'USD','GTM':'GTQ','HTI':'HTG','HND':'HNL','MEX':'MXN','NIC':'NIO','PAN':'PAB','PER':'PEN','BLZ':'BZD','CUB':'CUP','JAM':'JMD','USA':'USD','PRI':'USD','TTO':'TTD'}
           rows=[];coverage={};errors={}
           def fetch(url):
               for attempt in range(3):
