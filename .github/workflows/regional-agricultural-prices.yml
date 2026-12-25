@@ -1,0 +1,49 @@
+name: Regional agricultural prices and trade
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/regional-agricultural-prices.yml'
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          python - <<'PY'
+          import urllib.request,json,pathlib,zipfile,csv,io,hashlib
+          out=pathlib.Path('regional');out.mkdir(exist_ok=True)
+          countries={'El Salvador','Guatemala','Honduras','Nicaragua','Costa Rica','Mexico','Peru','Ecuador','Colombia','Bolivia (Plurinational State of)','Brazil','Chile','Dominican Republic','Haiti','Panama'}
+          domains={'prices':'Prices_E_All_Data_(Normalized).zip','trade':'Trade_DetailedTradeMatrix_E_All_Data_(Normalized).zip'}
+          report=[]
+          for key,name in domains.items():
+              url='https://bulks-faostat.fao.org/production/'+name
+              item={'domain':key,'url':url}
+              try:
+                  with urllib.request.urlopen(url,timeout=180) as response,open(key+'.zip','wb') as f:
+                      import shutil
+                      shutil.copyfileobj(response,f)
+                  with zipfile.ZipFile(key+'.zip') as z:
+                      members=[n for n in z.namelist() if n.lower().endswith('.csv') and 'flag' not in n.lower()]
+                      member=max(members,key=lambda n:z.getinfo(n).file_size)
+                      count=0;areas=set();years=set()
+                      with z.open(member) as raw,open(out/(key+'.csv'),'w',encoding='utf-8',newline='') as dst:
+                          reader=csv.DictReader(io.TextIOWrapper(raw,encoding='latin-1'))
+                          fields=reader.fieldnames
+                          print('SCHEMA',key,fields)
+                          writer=csv.DictWriter(dst,fieldnames=fields);writer.writeheader()
+                          for row in reader:
+                              area=row.get('Area') or row.get('Reporter Countries')
+                              partner=row.get('Partner Countries')
+                              if area not in countries and partner not in countries:continue
+                              writer.writerow(row);count+=1;areas.add(area);years.add(row.get('Year',''))
+                      item.update(status='downloaded',records=count,areas=sorted(str(x) for x in areas),years=sorted(years),member=member)
+              except Exception as e:item.update(status='error',error=str(e))
+              report.append(item);print('REGIONAL',json.dumps(item))
+          (out/'manifest.json').write_text(json.dumps(report,indent=2))
+          assert any(x.get('records',0)>0 for x in report)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: regional-agricultural-data
+          path: regional/
