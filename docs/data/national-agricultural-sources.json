@@ -1,0 +1,95 @@
+{
+  "date": "2026-12-25",
+  "scope": "all available agricultural products",
+  "sources": [
+    {
+      "country": "SV",
+      "agency": "MAG",
+      "url": "https://www.mag.gob.sv/retrospectiva-mensual-de-precios-de-productos-agropecuarios/",
+      "kind": "wholesale_retail",
+      "status": "catalogued_not_ingested"
+    },
+    {
+      "country": "SV",
+      "agency": "MAG",
+      "url": "https://www.mag.gob.sv/guia-anual-de-precios-de-insumos-agropecuarios/",
+      "kind": "input_prices",
+      "status": "catalogued_not_ingested"
+    },
+    {
+      "country": "SV",
+      "agency": "MAG",
+      "url": "https://www.mag.gob.sv/servicios/estadisticas-agropecuarias/",
+      "kind": "production_costs_catalog",
+      "status": "catalogued_not_ingested"
+    },
+    {
+      "country": "PE",
+      "agency": "MIDAGRI",
+      "url": "https://www.gob.pe/institucion/midagri/informes-publicaciones/2730325-compendio-anual-de-produccion-agricola",
+      "kind": "producer_prices_production",
+      "status": "catalogued_not_ingested"
+    },
+    {
+      "country": "PE",
+      "agency": "Agromercado",
+      "url": "https://frutidata.agromercado.gob.pe/",
+      "kind": "market_catalog",
+      "status": "catalogued_not_ingested"
+    },
+    {
+      "country": "PE",
+      "agency": "Agromercado",
+      "url": "https://frutidata.agromercado.gob.pe/cacao",
+      "kind": "producer_export_prices",
+      "status": "catalogued_not_ingested"
+    },
+    {
+      "country": "DO",
+      "agency": "INDOCAFE",
+      "url": "https://indocafe.gob.do/",
+      "kind": "coffee_source_discovery",
+      "status": "catalogued_not_ingested"
+    },
+    {
+      "country": "DO",
+      "agency": "Ministerio de Agricultura",
+      "url": "https://agricultura.gob.do/category/estadisticas-agropecuarias/costos-de-produccion-productos-agropecuarios/",
+      "kind": "reference_costs",
+      "status": "catalogued_not_ingested"
+    },
+    {
+      "country": "PA",
+      "agency": "INEC",
+      "url": "https://www.inec.gob.pa/publicaciones/Default2.aspx?ID_CATEGORIA=4&ID_SUBCATEGORIA=32",
+      "kind": "producer_prices",
+      "status": "catalogued_not_ingested"
+    },
+    {
+      "country": "PA",
+      "agency": "MIDA",
+      "url": "https://mida.gob.pa/direcciones/direccion-de-agricultura/costos-de-produccion-de-los-rubros-agricolas/",
+      "kind": "reference_costs",
+      "status": "catalogued_not_ingested"
+    }
+  ],
+  "requiredFields": [
+    "country",
+    "region",
+    "product",
+    "variety",
+    "date",
+    "priceType",
+    "currency",
+    "unit",
+    "value",
+    "sourceUrl",
+    "provenance"
+  ],
+  "rules": [
+    "Preserve original units and market level",
+    "Never substitute wholesale or export price for producer price",
+    "Reference costs are not actual cooperative expenses",
+    "Preserve original files and avoid duplicate downloads"
+  ]
+}
