@@ -34,10 +34,13 @@ jobs:
                   years=[j for j,v in enumerate(row) if norm(v) in ('ANO','ANOS')]
                   if len(years)!=1:continue
                   context=' '.join(str(v) for r in rows[:i] for v in r if v is not None)
-                  title=re.search(r'PRECIOS\s+PROMEDIO\s+MENSUALES\s+DE\s+(.+?)(?=\s+A[NÑ]OS?\s*:|\s+NIVEL|$)',context,re.I)
+                  title=re.search(r'PRECIOS\s+PROMEDIO\s+MENSUALES\s+(?:AL\s+(?:MAYORISTA|CONSUMIDOR)\s+)?(?:DE|DEL)\s+(.+?)(?=\s+NOTA\s*:|\s+A[NÑ]OS?\s*:|\s+NIVEL|\s+PER[IÍ]ODO|$)',context,re.I)
                   unit=re.search(r'UNIDAD DE MEDIDA\s*:\s*([^)]*)',context,re.I)
                   level=re.search(r'NIVEL\s+(MAYORISTA|MINORISTA|PRODUCTOR)',context,re.I)
+                  if not unit:unit=re.search(r'(D[ÓO]LARES\s*(?:/|POR)\s*(?:QUINTAL|LIBRA|CART[ÓO]N))',context,re.I)
+                  if not level:level=re.search(r'AL\s+(MAYORISTA|CONSUMIDOR|PRODUCTOR)',context,re.I)
                   if not (title and unit and level):continue
+                  if norm(title.group(1)) not in ('TRIGO','CACAO'):continue
                   for k,r in enumerate(rows[i+1:],i+1):
                       y=str(r[years[0]]) if len(r)>years[0] else ''
                       if not re.fullmatch(r'(19|20)\d{2}(\.0)?',y):continue
@@ -46,7 +49,15 @@ jobs:
                           if isinstance(v,(int,float)) and not isinstance(v,bool) and math.isfinite(v) and v>0:
                               records.append({'country':'SV','product':title.group(1).strip(),'period':f'{int(float(y)):04d}-{m:02d}','price':v,'originalUnit':unit.group(1).strip(),'marketLevel':level.group(1).lower(),'source':s,'table':p.name,'row':k,'column':j});n+=1
               audit.append({'table':p.name,'records':n,'status':'parsed' if n else 'review_required'})
-          pathlib.Path('monthly-prices.json').write_text(json.dumps(records,ensure_ascii=False))
+          groups=collections.defaultdict(list)
+          for x in records:groups[(x['product'],x['period'],norm(x['originalUnit']).replace(' ',''),x['marketLevel'])].append(x)
+          unique=[];conflicts=[]
+          for key,items in groups.items():
+              if len({x['price'] for x in items})>1:conflicts.append({'key':key,'observations':items});continue
+              x=dict(items[0]);x['corroboratingSources']=[{'source':v['source'],'table':v['table'],'row':v['row'],'column':v['column']} for v in items];unique.append(x)
+          pathlib.Path('monthly-prices.json').write_text(json.dumps(unique,ensure_ascii=False))
+          pathlib.Path('conflicts.json').write_text(json.dumps(conflicts,ensure_ascii=False))
+          print('UNIQUE',len(unique),'CONFLICTS',len(conflicts))
           pathlib.Path('normalization-audit.json').write_text(json.dumps(audit,ensure_ascii=False))
           print('NORMALIZED',json.dumps({'records':len(records),'tables':len(audit),'parsed':sum(x['records']>0 for x in audit),'products':sorted(set(x['product'] for x in records)),'periods':sorted(set(x['period'] for x in records))[:1]+sorted(set(x['period'] for x in records))[-1:]}))
           assert records
@@ -58,3 +69,4 @@ jobs:
           path: |
             monthly-prices.json
             normalization-audit.json
+            conflicts.json
