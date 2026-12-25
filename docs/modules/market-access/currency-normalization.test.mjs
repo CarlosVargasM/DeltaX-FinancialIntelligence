@@ -5,4 +5,4 @@ test('missing rate does not invent USD',()=>assert.equal(normalizeCurrency(o).us
 test('reject mismatched historical period',()=>assert.throws(()=>normalizeCurrency(o,{currency:'PEN',period:'2026-12',localPerUSD:3.8,source:'illustrative'})));
 test('Panama parity and USD identity',()=>{for(const currency of ['PAB','USD'])assert.equal(normalizeCurrency({...o,currency}).usdValue,380)});
 
-test('Betriax reference preserves original currency and USD parity',()=>{const r=normalizeCurrency(o,{currency:'PEN',period:'2026-08',localPerUSD:3.8,source:'illustrative'});assert.equal(r.betriaxDollarValue,100);assert.equal(r.betriaxDollarValue,r.usdValue);assert.equal(r.betriaxDollarUnit,'dólares Betriax');assert.equal(normalizeCurrency(o).betriaxDollarValue,null)});
+test('Betriax reference preserves original currency and USD parity',()=>{const r=normalizeCurrency(o,{currency:'PEN',period:'2026-08',localPerUSD:3.8,source:'illustrative'});assert.equal(r.betriaxDollarValue,100);assert.equal(r.betriaxDollarValue,r.usdValue);assert.equal(r.betriaxDollarUnit,'dólares (Betriax)');assert.equal(normalizeCurrency(o).betriaxDollarValue,null)});
