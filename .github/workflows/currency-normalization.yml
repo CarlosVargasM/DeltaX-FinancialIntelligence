@@ -1,0 +1,16 @@
+name: Currency normalization regression
+on:
+  push:
+    paths:
+      - 'docs/modules/market-access/currency-normalization*'
+      - '.github/workflows/currency-normalization.yml'
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test docs/modules/market-access/currency-normalization.test.mjs
