@@ -53,13 +53,13 @@ jobs:
           for(const [country,iso] of Object.entries({'El Salvador':'SLV','Perú':'PER','República Dominicana':'DOM','Panamá':'PAN'})){
             try {
               const d=await fetchResources(country);
-              for(const resource of d.resources){
+              for(const resource of d.resources.filter(x=>x.kind!=='markets')){
                 try {
                   const r=await fetch(resource.url,{signal:AbortSignal.timeout(120000)});
                   if(!r.ok)throw Error('HTTP '+r.status);
                   const s=await r.text();
                   console.log(JSON.stringify({country,resource:resource.id,name:resource.name,bytes:Buffer.byteLength(s),header:s.split(/\r?\n/)[0],sample:s.split(/\r?\n/).slice(1,3)}));
-                  const rows=priceRows(parseCsv(s,['countryiso3','date','market','commodity','unit','currency','pricetype','priceflag','price']),iso);
+                  const rows=priceRows(parseCsv(s,['date','market','commodity','unit','currency','pricetype','priceflag','price']),iso);
                   console.log(JSON.stringify({country,resource:resource.id,bytes:Buffer.byteLength(s),rows:rows.length}));
                 }catch(e){console.log(JSON.stringify({country,resource:resource.id,error:e.message}));}
               }
