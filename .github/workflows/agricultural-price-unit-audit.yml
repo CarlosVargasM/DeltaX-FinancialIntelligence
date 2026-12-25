@@ -1,0 +1,35 @@
+name: Agricultural price unit audit
+on:
+  push:
+    paths:
+      - '.github/workflows/agricultural-price-unit-audit.yml'
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: agricultural-price-pairing
+          run-id: 51811845329
+          github-token: ${{ github.token }}
+          path: paired
+      - run: |
+          python - <<'PY'
+          import json,collections,pathlib
+          counts=collections.Counter();samples={};pairs=collections.Counter()
+          for l in pathlib.Path('paired/prices.jsonl').open():
+              r=json.loads(l);x=r['original'];k=(x['Element Code'],x['Element'],x['Unit'],r['status'])
+              counts[k]+=1;samples.setdefault(k,x)
+              if r['status']=='paired_reported_usd':pairs[(x['Area'],x['Year'])]+=1
+          for k,n in sorted(counts.items()):print('UNIT AUDIT',json.dumps({'key':k,'count':n,'sample':samples[k]},ensure_ascii=False))
+          print('PAIR COVERAGE',len(pairs))
+          pathlib.Path('audit.json').write_text(json.dumps([{'key':k,'count':n,'sample':samples[k]} for k,n in counts.items()],ensure_ascii=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: agricultural-price-unit-audit
+          path: audit.json
