@@ -1,0 +1,59 @@
+name: Global agricultural FX expansion
+on:
+  push:
+    paths:
+      - '.github/workflows/agricultural-global-fx.yml'
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  expand:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: agricultural-partner-currencies
+          run-id: 51811081074
+          github-token: ${{ github.token }}
+          path: partners
+      - uses: actions/download-artifact@v4
+        with:
+          name: imf-agricultural-fx
+          run-id: 51810956093
+          github-token: ${{ github.token }}
+          path: existing
+      - run: |
+          pip install pycountry
+          mkdir -p expanded
+          python - <<'PY'
+          import json,pathlib,urllib.request,time,pycountry,concurrent.futures
+          partners=json.loads(pathlib.Path('partners/partners.json').read_text())
+          existing=pathlib.Path('existing')
+          out=pathlib.Path('expanded')
+          def acquire(pair):
+              country,freq=pair
+              code=f'{freq}.{country}.ENDA_XDC_USD_RATE'
+              url=f'https://api.db.nomics.world/v22/series/IMF/IFS/{code}?observations=1'
+              if (existing/(code+'.json')).exists():return {'series':code,'status':'reused','source':url}
+              for attempt in range(2):
+                  try:
+                      with urllib.request.urlopen(url,timeout=30) as r:data=json.load(r)
+                      docs=data.get('series',{}).get('docs',[])
+                      if not docs or not any(isinstance(v,(int,float)) and v>0 for v in docs[0].get('value',[])):raise ValueError('No positive observations')
+                      (out/(code+'.json')).write_text(json.dumps(data))
+                      return {'series':code,'status':'downloaded','source':url}
+                  except Exception as e:
+                      if attempt==1:return {'series':code,'status':'unavailable','source':url,'error':str(e)}
+                      time.sleep(2)
+          countries={pycountry.countries.get(alpha_3=p['iso3']).alpha_2 for p in partners if p.get('iso3') and pycountry.countries.get(alpha_3=p['iso3'])}
+          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:report=list(pool.map(acquire,[(c,f) for c in sorted(countries) for f in ['A','M']]))
+          (out/'manifest.json').write_text(json.dumps(report,indent=2))
+          from collections import Counter
+          print('GLOBAL FX',len(countries),dict(Counter(x['status'] for x in report)))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: global-agricultural-fx
+          path: expanded
+      - run: python -c "import json; assert all(x['status']!='unavailable' for x in json.load(open('expanded/manifest.json'))), 'Partial coverage; retained artifact for alternatives'"
