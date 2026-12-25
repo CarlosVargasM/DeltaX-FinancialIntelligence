@@ -1,0 +1,53 @@
+name: Agricultural price pairing
+on:
+  push:
+    paths:
+      - '.github/workflows/agricultural-price-pairing.yml'
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  pair:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: agricultural-price-conversion
+          run-id: 51811571204
+          github-token: ${{ github.token }}
+          path: input
+      - run: |
+          mkdir -p paired
+          python - <<'PY'
+          import json,collections,pathlib,math
+          rows=[json.loads(l) for l in pathlib.Path('input/prices.jsonl').open()]
+          def key(r):
+              x=r['original']
+              return (x['Area Code'],x['Item Code'],x['Year'],x['Months Code'],x['Element'].replace('USD','LCU'),x['Unit'].replace('USD','LCU'))
+          usd=collections.defaultdict(set)
+          for r in rows:
+              x=r['original']
+              if x['Unit'].startswith('USD'):usd[key(r)].add(float(x['Value']))
+          counts=collections.Counter();units=collections.Counter()
+          with open('paired/prices.jsonl','w') as f:
+              for r in rows:
+                  x=r['original'];u=x['Unit'];units[(u,x['Element'],x['Months'])]+=1
+                  if u.startswith('LCU'):
+                      candidates=usd.get(key(r),set())
+                      if len(candidates)==1:
+                          v=next(iter(candidates));local=float(x['Value'])
+                          r.update(betriaxDollarValue=v,status='paired_reported_usd',fx=None,impliedLocalPerUSD=local/v if v>0 else None,conversionSource='FAOSTAT matched reported USD observation')
+                  elif not u.startswith('USD'):
+                      r['status']='nonmonetary_or_unclassified_unit'
+                  counts[r['status']]+=1
+                  f.write(json.dumps(r,ensure_ascii=False)+'\n')
+          assert sum(counts.values())==146508
+          pathlib.Path('paired/manifest.json').write_text(json.dumps({'counts':dict(counts),'unitElementMonth':[{'unit':k[0],'element':k[1],'month':k[2],'count':v} for k,v in units.items()]},indent=2))
+          print('PAIRING',dict(counts))
+          print('UNITS',dict(collections.Counter(r['original']['Unit'] for r in rows)))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: agricultural-price-pairing
+          path: paired
