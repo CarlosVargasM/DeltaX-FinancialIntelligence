@@ -34,6 +34,51 @@
       "url": "https://www.elsalvador.com/dinero-y-negocios/entorno-economico/granos-basicos-nuevos-precios/1290403/2026/",
       "kind": "secondary report of official reference prices",
       "date": "2026-08-28"
+    },
+    {
+      "country": "PE",
+      "agency": "MIDAGRI",
+      "url": "https://www.gob.pe/institucion/midagri/colecciones/18-reporte-de-ingreso-y-precios-en-el-mercado-mayorista-de-productores",
+      "kind": "wholesale daily prices and volumes"
+    },
+    {
+      "country": "PE",
+      "agency": "Agromercado",
+      "url": "https://frutidata.agromercado.gob.pe/",
+      "kind": "farmgate wholesale export prices",
+      "coverage": "December 2026"
+    },
+    {
+      "country": "PE",
+      "agency": "MIDAGRI",
+      "url": "https://www.gob.pe/institucion/midagri/colecciones/339-boletin-estadistico-mensual-de-precios-en-mercados-internacionales-de-productos-agrarios",
+      "kind": "international wholesale prices"
+    },
+    {
+      "country": "DO",
+      "agency": "Ministerio de Agricultura",
+      "url": "https://agricultura.gob.do/informe-de-precios-interdiario/",
+      "kind": "wholesale retail CSV XLSX"
+    },
+    {
+      "country": "DO",
+      "agency": "ONE",
+      "url": "https://sinia.ambiente.gob.do/documentacion/descarga/one-boletin-2026/bolet%C3%ADn-estad%C3%ADstico-agropecuario-enero-jun-2026.pdf",
+      "kind": "producer prices",
+      "coverage": "2026-01/06"
+    },
+    {
+      "country": "PA",
+      "agency": "MIDA",
+      "url": "https://mida.gob.pa/tipo-de-documentos/costo-agricola/",
+      "kind": "reference production costs per hectare",
+      "coverage": "2026-2027"
+    },
+    {
+      "country": "PA",
+      "agency": "IMA",
+      "url": "https://sipan.ima.gob.pa/Charts/PrecioTendencia",
+      "kind": "market price series"
     }
   ],
   "status": "discovered, numerical ingestion pending"
