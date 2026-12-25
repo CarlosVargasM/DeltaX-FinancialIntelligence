@@ -1,0 +1,44 @@
+name: Profile agricultural tables
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/national-agricultural-profile.yml'
+jobs:
+  profile:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: national-agricultural-extracted
+          run-id: 51798331401
+          github-token: ${{ github.token }}
+          path: extracted
+      - run: |
+          python - <<'PY'
+          import pathlib,json,collections,re
+          root=pathlib.Path('extracted')
+          profiles=[]; groups=collections.Counter(); examples={}
+          for p in sorted(root.glob('*.json')):
+              if p.name=='manifest.json':continue
+              d=json.loads(p.read_text());rows=d['rows'];refs=d['sources']
+              country=refs[0]['country'];kind=refs[0]['kind']
+              key=country+' / '+kind
+              groups[key]+=1
+              # Retain header candidates and original cells, without assigning unverified units or dates.
+              headers=[{'row':i,'cells':r} for i,r in enumerate(rows) if any(re.search(r'precio|costo|producto|unidad|fecha|mes|mercado|cultivo|quintal|libra|hect.rea',str(v),re.I) for v in r)]
+              profile={'table':p.name,'label':d['label'],'sources':refs,'rows':len(rows),'headerCandidates':headers,'sample':rows[:8]}
+              profiles.append(profile)
+              if key not in examples:examples[key]=profile
+          pathlib.Path('profiles.json').write_text(json.dumps(profiles,ensure_ascii=False))
+          print('GROUPS',json.dumps(groups,ensure_ascii=False))
+          for k,v in examples.items():print('EXAMPLE',k,json.dumps(v,ensure_ascii=False)[:5000])
+          assert len(profiles)==3506
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: agricultural-table-profiles
+          path: profiles.json
