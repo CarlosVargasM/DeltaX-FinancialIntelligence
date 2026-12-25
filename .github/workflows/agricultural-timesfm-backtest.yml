@@ -28,7 +28,7 @@ jobs:
           import json,pathlib,numpy as np,torch,timesfm
           torch.set_num_threads(2)
           model=timesfm.TimesFM_2p5_200M_torch.from_pretrained('google/timesfm-2.5-200m-pytorch')
-          model.compile(timesfm.ForecastConfig(max_context=1024,max_horizon=12,normalize_inputs=True,use_continuous_quantile_head=True))
+          model.compile(timesfm.ForecastConfig(max_context=1024,max_horizon=120,normalize_inputs=True,use_continuous_quantile_head=True))
           cases=[]
           for line in pathlib.Path('input/market-series.jsonl').open():
               s=json.loads(line)
@@ -46,15 +46,22 @@ jobs:
               if len(v)<36:continue
               cases.append((s,v))
           results=[]
-          for i in range(0,len(cases),8):
-              batch=cases[i:i+8]
-              point,_=model.forecast(horizon=12,inputs=[v[:-12] for s,v in batch])
-              for (s,v),pred in zip(batch,point):
-                  a=float(np.mean(np.abs(pred[:12]-v[-12:])))
-                  b=float(np.mean(np.abs(v[-13]-v[-12:])))
-                  results.append({'areaM49':s['areaM49'],'itemCode':s['itemCode'],'maeTimesFM':a,'maePersistence':b,'beatsPersistence':a<b,'horizon':12,'operationalApproval':False})
+          horizons=[3,6,12,24,36,60,96,120,180,240,300,360,480,600,1200]
+          for h in horizons:
+              eligible=[(s,v) for s,v in cases if len(v)>=max(24,2*h)+h]
+              if h>120 or not eligible:
+                  print('HORIZON',h,'eligible',len(eligible),'not evaluated', 'model configuration' if h>120 else 'insufficient history')
+                  continue
+              for i in range(0,len(eligible),8):
+                  batch=eligible[i:i+8]
+                  point,_=model.forecast(horizon=h,inputs=[v[:-h] for s,v in batch])
+                  for (s,v),pred in zip(batch,point):
+                      a=float(np.mean(np.abs(pred[:h]-v[-h:])))
+                      b=float(np.mean(np.abs(v[-h-1]-v[-h:])))
+                      results.append({'areaM49':s['areaM49'],'itemCode':s['itemCode'],'maeTimesFM':a,'maePersistence':b,'beatsPersistence':a<b,'horizon':h,'operationalApproval':False})
+              subset=[x for x in results if x['horizon']==h]
+              print('HORIZON',h,'evaluated',len(subset),'beats persistence',sum(x['beatsPersistence'] for x in subset))
           pathlib.Path('results/timesfm.json').write_text(json.dumps(results))
-          print('TIMESFM',len(results),'beats persistence',sum(x['beatsPersistence'] for x in results))
           assert results
           PY
       - uses: actions/upload-artifact@v4
