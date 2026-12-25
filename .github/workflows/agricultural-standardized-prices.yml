@@ -1,0 +1,50 @@
+name: Agricultural standardized prices
+on:
+  push:
+    paths:
+      - '.github/workflows/agricultural-standardized-prices.yml'
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  normalize:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: agricultural-price-pairing
+          run-id: 51811845329
+          github-token: ${{ github.token }}
+          path: paired
+      - run: |
+          mkdir -p normalized
+          python - <<'PY'
+          import json,collections,pathlib
+          rows=[json.loads(l) for l in pathlib.Path('paired/prices.jsonl').open()]
+          def key(r):
+              x=r['original'];return tuple(x[k] for k in ('Area Code','Item Code','Year','Months Code'))
+          usd=collections.defaultdict(set)
+          for r in rows:
+              if r['original']['Element Code']=='5532':usd[key(r)].add(float(r['original']['Value']))
+          counts=collections.Counter()
+          with open('normalized/prices.jsonl','w') as f:
+              for r in rows:
+                  x=r['original'];code=x['Element Code']
+                  if code=='5531':
+                      v=usd.get(key(r),set())
+                      r.update(status='standardized_local_pending',measurementUnit='tonne',currencyBasis='FAOSTAT standardized local currency')
+                      if len(v)==1:r.update(status='paired_standardized_usd',betriaxDollarValue=next(iter(v)),conversionSource='FAOSTAT reported USD matched by area/item/year/month',fx=None)
+                  elif code=='5539':r.update(status='price_index',measurementUnit='index 2014-2016=100',betriaxDollarValue=None)
+                  elif code in ('5530','5532'):r['measurementUnit']='tonne'
+                  counts[r['status']]+=1
+                  f.write(json.dumps(r,ensure_ascii=False)+'\n')
+          assert sum(counts.values())==146508
+          print('STANDARDIZED',dict(counts))
+          print('UNIQUE USD MARKET PERIODS',len(usd))
+          pathlib.Path('normalized/manifest.json').write_text(json.dumps({'counts':dict(counts),'uniqueReportedUSDKeys':len(usd)},indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: agricultural-standardized-prices
+          path: normalized
