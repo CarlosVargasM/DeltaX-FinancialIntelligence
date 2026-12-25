@@ -1,0 +1,50 @@
+name: Agricultural model comparison
+on:
+  push:
+    paths:
+      - '.github/workflows/agricultural-model-comparison.yml'
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: agricultural-market-series
+          run-id: 51812476526
+          github-token: ${{ github.token }}
+          path: input
+      - run: |
+          mkdir -p results
+          python - <<'PY'
+          import json,pathlib,statistics,math,collections
+          def month(p):
+              y,m=map(int,p.split('-'));return y*12+m-1
+          result=[]
+          for l in pathlib.Path('input/market-series.jsonl').open():
+              s=json.loads(l)
+              if s['frequency']!='M' or s['elementCode']!='5530':continue
+              currencies={o.get('currency') for o in s['observations']}
+              if len(currencies)!=1 or None in currencies:continue
+              d={month(o['period']):o['value'] for o in s['observations'] if o['value']>0}
+              cases=[]
+              for t in sorted(d):
+                  if not all(t-i in d for i in range(1,13)):continue
+                  prev=[d[t-i] for i in range(1,13)]
+                  forecasts={'persistence':prev[0],'seasonal_naive':prev[11],'mean3':statistics.mean(prev[:3]),'median6':statistics.median(prev[:6]),'drift12':max(0,prev[0]+(prev[0]-prev[11])/11)}
+                  cases.append((t,{k:abs(v-d[t]) for k,v in forecasts.items()}))
+              if len(cases)<24:continue
+              train,test=cases[:-12],cases[-12:]
+              scores=lambda rows:{k:statistics.mean(e[k] for t,e in rows) for k in rows[0][1]}
+              calibration=scores(train);holdout=scores(test);best=min(calibration,key=calibration.get)
+              result.append({'areaM49':s['areaM49'],'itemCode':s['itemCode'],'currency':next(iter(currencies)),'selectedModel':best,'calibrationMAE':calibration,'holdoutMAE':holdout,'beatsPersistence':holdout[best]<holdout['persistence'],'holdoutCount':len(test),'operationalApproval':False})
+          pathlib.Path('results/comparison.json').write_text(json.dumps(result))
+          print('MODEL COMPARISON',len(result),'beats persistence',sum(x['beatsPersistence'] for x in result),'selected',dict(collections.Counter(x['selectedModel'] for x in result)))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: agricultural-model-comparison
+          path: results
