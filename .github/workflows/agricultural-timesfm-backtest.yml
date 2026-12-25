@@ -1,0 +1,63 @@
+name: Agricultural TimesFM backtest
+on:
+  push:
+    paths:
+      - '.github/workflows/agricultural-timesfm-backtest.yml'
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: agricultural-market-series
+          run-id: 51812476526
+          github-token: ${{ github.token }}
+          path: input
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install 'git+https://github.com/google-research/timesfm.git'
+          mkdir -p results
+          python - <<'PY'
+          import json,pathlib,numpy as np,torch,timesfm
+          torch.set_num_threads(2)
+          model=timesfm.TimesFM_2p5_200M_torch.from_pretrained('google/timesfm-2.5-200m-pytorch')
+          model.compile(timesfm.ForecastConfig(max_context=1024,max_horizon=12,normalize_inputs=True,use_continuous_quantile_head=True))
+          cases=[]
+          for line in pathlib.Path('input/market-series.jsonl').open():
+              s=json.loads(line)
+              if s['frequency']!='M' or s['elementCode']!='5530':continue
+              currencies={o.get('currency') for o in s['observations']}
+              if len(currencies)!=1 or None in currencies:continue
+              d={}
+              for o in s['observations']:
+                  y,m=map(int,o['period'].split('-'))
+                  if o['value']>0:d[y*12+m-1]=o['value']
+              if not d:continue
+              end=max(d);start=end
+              while start-1 in d:start-=1
+              v=np.array([d[t] for t in range(start,end+1)])
+              if len(v)<36:continue
+              cases.append((s,v))
+          results=[]
+          for i in range(0,len(cases),8):
+              batch=cases[i:i+8]
+              point,_=model.forecast(horizon=12,inputs=[v[:-12] for s,v in batch])
+              for (s,v),pred in zip(batch,point):
+                  a=float(np.mean(np.abs(pred[:12]-v[-12:])))
+                  b=float(np.mean(np.abs(v[-13]-v[-12:])))
+                  results.append({'areaM49':s['areaM49'],'itemCode':s['itemCode'],'maeTimesFM':a,'maePersistence':b,'beatsPersistence':a<b,'horizon':12,'operationalApproval':False})
+          pathlib.Path('results/timesfm.json').write_text(json.dumps(results))
+          print('TIMESFM',len(results),'beats persistence',sum(x['beatsPersistence'] for x in results))
+          assert results
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: agricultural-timesfm-backtest
+          path: results
