@@ -1,0 +1,48 @@
+name: Agricultural partner currency discovery
+on:
+  push:
+    paths:
+      - '.github/workflows/agricultural-partner-currencies.yml'
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: regional-agricultural-data
+          run-id: 51802257129
+          github-token: ${{ github.token }}
+          path: acquired
+      - run: |
+          pip install pycountry Babel
+          mkdir -p coverage
+          python - <<'PY'
+          import csv,json,pathlib,collections,pycountry
+          from babel.numbers import get_territory_currencies
+          from datetime import date
+          partners=collections.Counter()
+          targets={'222','604','214','591'}
+          p=next(pathlib.Path('acquired').rglob('trade.csv'))
+          def code(row,key):return row[key].strip().strip("'").zfill(3)
+          with p.open(encoding='utf-8-sig',newline='') as f:
+              for row in csv.DictReader(f):
+                  a=code(row,'Reporter Country Code (M49)');b=code(row,'Partner Country Code (M49)')
+                  if a in targets:partners[b]+=1
+                  if b in targets:partners[a]+=1
+          assert partners
+          result=[]
+          for n,count in sorted(partners.items()):
+              c=pycountry.countries.get(numeric=n)
+              currencies=get_territory_currencies(c.alpha_2,start_date=date.today()) if c else []
+              result.append({'m49':n,'country':c.name if c else None,'iso3':c.alpha_3 if c else None,'currentCurrencies':currencies,'tradeRecords':count,'status':'resolved' if currencies else 'review_required'})
+          pathlib.Path('coverage/partners.json').write_text(json.dumps(result,indent=2))
+          print('PARTNERS',len(result),'resolved',sum(x['status']=='resolved' for x in result),'currencies',len({c for x in result for c in x['currentCurrencies']}))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: agricultural-partner-currencies
+          path: coverage
