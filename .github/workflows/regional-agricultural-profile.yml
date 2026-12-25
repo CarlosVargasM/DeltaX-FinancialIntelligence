@@ -1,0 +1,50 @@
+name: Profile regional agricultural data
+on:
+  push:
+    paths:
+      - '.github/workflows/regional-agricultural-profile.yml'
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  profile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: regional-agricultural-data
+          run-id: 51802257129
+          github-token: ${{ github.token }}
+          path: acquired
+      - run: |
+          mkdir -p profile
+          python - <<'PY'
+          import csv,json,collections,pathlib
+          result=[]
+          for p in pathlib.Path('acquired').rglob('*.csv'):
+              with p.open(encoding='utf-8-sig',newline='') as f:
+                  reader=csv.DictReader(f)
+                  fields=reader.fieldnames
+                  counters={k:collections.Counter() for k in fields if k in ['Area','Reporter Countries','Partner Countries','Item','Element','Unit','Year','Months','Month','Flag']}
+                  count=0;missing=0;invalid=0
+                  for row in reader:
+                      count+=1
+                      for k,c in counters.items():c[row.get(k,'')]+=1
+                      v=row.get('Value','')
+                      if not v:missing+=1
+                      else:
+                          try:
+                              import math
+                              if not math.isfinite(float(v)):invalid+=1
+                          except ValueError:invalid+=1
+                  item={'file':p.name,'fields':fields,'rows':count,'missingValues':missing,'invalidValues':invalid,'dimensions':{k:dict(c) for k,c in counters.items()}}
+                  result.append(item)
+                  print('PROFILE',json.dumps({**item,'dimensions':{k:len(c) for k,c in counters.items()}}))
+          assert len(result)>=2
+          pathlib.Path('profile/regional-profile.json').write_text(json.dumps(result,ensure_ascii=False,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: regional-agricultural-profile
+          path: profile
