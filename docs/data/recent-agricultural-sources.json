@@ -1,0 +1,40 @@
+{
+  "scope": "All available agricultural products and historical periods",
+  "sources": [
+    {
+      "country": "SV",
+      "agency": "Defensoría del Consumidor",
+      "url": "https://www.defensoria.gob.sv/wp-content/uploads/2025/10/21.09.2025_Informe-comunicacional-sondeo-de-precios-en-mercados-y-tiendas-mayoristas-2025.pdf",
+      "date": "2025-09-21",
+      "kind": "market survey"
+    },
+    {
+      "country": "SV",
+      "agency": "Defensoría del Consumidor",
+      "url": "https://www.defensoria.gob.sv/wp-content/uploads/2025/09/03.08.2025_Informe-comunicacional-sondeo-de-precios-en-mercados-y-tiendas-mayoristas-2025-2.pdf",
+      "date": "2025-08-03",
+      "kind": "market survey"
+    },
+    {
+      "agency": "FAO",
+      "url": "https://fpma.fao.org/",
+      "kind": "market price series",
+      "scope": "regional and global"
+    },
+    {
+      "country": "SV",
+      "agency": "FAO",
+      "url": "https://www.fao.org/giews/countrybrief/country/SLV/pdf/SLV.pdf",
+      "kind": "market context",
+      "coverage": "through September 2026"
+    },
+    {
+      "country": "SV",
+      "agency": "MAG",
+      "url": "https://www.elsalvador.com/dinero-y-negocios/entorno-economico/granos-basicos-nuevos-precios/1290403/2026/",
+      "kind": "secondary report of official reference prices",
+      "date": "2026-08-28"
+    }
+  ],
+  "status": "discovered, numerical ingestion pending"
+}
