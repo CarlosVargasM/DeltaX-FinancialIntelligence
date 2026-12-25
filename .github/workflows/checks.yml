@@ -32,3 +32,16 @@ jobs:
           name: agroeconomy-browser-verification
           path: verification/agroeconomy-connected.png
           if-no-files-found: ignore
+      - run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {loadMaster,context} from './docs/cooperative-context.mjs';
+          import {loadMaster as insurance} from './docs/modules/insurance/cooperative-context.mjs';
+          import {loadMaster as market} from './docs/modules/market-access/cooperative-context.mjs';
+          assert.equal(insurance,loadMaster);
+          assert.equal(market,loadMaster);
+          const rows=await loadMaster();
+          assert.equal(rows.length,28);
+          for(const row of rows){const c=context(row);assert.ok(Number.isFinite(c.lat)&&Number.isFinite(c.lon),row.id);}
+          console.log('Territories with valid references:',rows.length);
+          JS
