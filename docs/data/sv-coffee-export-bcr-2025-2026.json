@@ -1,0 +1,76 @@
+{
+  "country": "SV",
+  "product": "coffee",
+  "marketLevel": "export",
+  "currency": "USD",
+  "unit": "quintal as published",
+  "source": "https://www.bcr.gob.sv/documental/Inicio/vista/a76f14b1100b7b4de55fce76ae7a909d.pdf#page=11",
+  "additionalSource": "https://isc.gob.sv/descargas/inteligencia-economica/",
+  "status": "transcribed from official published table; independent extraction pending",
+  "observations": [
+    {
+      "period": "2025-01",
+      "price": 237.8
+    },
+    {
+      "period": "2025-02",
+      "price": 252.5
+    },
+    {
+      "period": "2025-03",
+      "price": 287.2
+    },
+    {
+      "period": "2025-04",
+      "price": 295.1
+    },
+    {
+      "period": "2025-05",
+      "price": 286.1
+    },
+    {
+      "period": "2025-06",
+      "price": 320.4
+    },
+    {
+      "period": "2025-07",
+      "price": 311.4
+    },
+    {
+      "period": "2025-08",
+      "price": 331.1
+    },
+    {
+      "period": "2026-01",
+      "price": 331.6
+    },
+    {
+      "period": "2026-02",
+      "price": 322.9
+    },
+    {
+      "period": "2026-03",
+      "price": 308.9
+    },
+    {
+      "period": "2026-04",
+      "price": 323.8
+    },
+    {
+      "period": "2026-05",
+      "price": 316.3
+    },
+    {
+      "period": "2026-06",
+      "price": 323.5
+    },
+    {
+      "period": "2026-07",
+      "price": 352
+    },
+    {
+      "period": "2026-08",
+      "price": 374.2
+    }
+  ]
+}
