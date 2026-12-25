@@ -45,3 +45,24 @@ jobs:
           for(const row of rows){const c=context(row);assert.ok(Number.isFinite(c.lat)&&Number.isFinite(c.lon),row.id);}
           console.log('Territories with valid references:',rows.length);
           JS
+      - run: node --test docs/modules/insurance/tests/*.test.mjs docs/modules/market-access/tests/*.test.mjs
+      - run: |
+          node --input-type=module <<'JS'
+          import {countries,fetchResources,priceRows} from './docs/modules/market-access/hdx-prices.mjs';
+          import {parseCsv} from './docs/modules/market-access/csv.mjs';
+          for(const [country,iso] of Object.entries({'El Salvador':'SLV','Perú':'PER','República Dominicana':'DOM','Panamá':'PAN'})){
+            try {
+              const d=await fetchResources(country);
+              for(const resource of d.resources){
+                try {
+                  const r=await fetch(resource.url,{signal:AbortSignal.timeout(120000)});
+                  if(!r.ok)throw Error('HTTP '+r.status);
+                  const s=await r.text();
+                  const rows=priceRows(parseCsv(s,['countryiso3','date','market','commodity','unit','currency','pricetype','priceflag','price']),iso);
+                  console.log(JSON.stringify({country,resource:resource.id,bytes:Buffer.byteLength(s),rows:rows.length}));
+                }catch(e){console.log(JSON.stringify({country,resource:resource.id,error:e.message}));}
+              }
+              if(!d.resources.length)console.log(JSON.stringify({country,resources:0}));
+            }catch(e){console.log(JSON.stringify({country,error:e.message}));}
+          }
+          JS
