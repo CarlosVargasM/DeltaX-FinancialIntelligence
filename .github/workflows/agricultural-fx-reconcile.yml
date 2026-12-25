@@ -1,0 +1,42 @@
+name: Reconcile agricultural FX coverage
+on:
+  push:
+    paths:
+      - '.github/workflows/agricultural-fx-reconcile.yml'
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: imf-agricultural-fx
+          run-id: 51810956093
+          github-token: ${{ github.token }}
+          path: fx
+      - run: |
+          python - <<'PY'
+          import json,pathlib,math
+          p=pathlib.Path('fx')
+          manifest=json.loads((p/'manifest.json').read_text())
+          for item in manifest:
+              if item['series'] in ['M.PR.ENDA_XDC_USD_RATE','A.PR.ENDA_XDC_USD_RATE']:
+                  item.update(status='identity',currency='USD',localPerUSD=1,identitySource='https://www.usa.gov/territories')
+              elif item['status']=='downloaded':
+                  data=json.loads((p/(item['series']+'.json')).read_text())['series']['docs'][0]
+                  periods=data['period'];values=data['value']
+                  assert len(periods)==len(values) and len(set(periods))==len(periods)
+                  valid=[(t,v) for t,v in zip(periods,values) if isinstance(v,(float,int)) and math.isfinite(v) and v>0]
+                  assert valid
+                  item.update(validPositive=len(valid),firstPeriod=min(t for t,v in valid),lastPeriod=max(t for t,v in valid))
+          assert all(x['status'] in ['downloaded','identity'] for x in manifest)
+          (p/'reconciled.json').write_text(json.dumps(manifest,indent=2))
+          print('RECONCILED',len(manifest),sum(x.get('validPositive',0) for x in manifest))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reconciled-agricultural-fx
+          path: fx
