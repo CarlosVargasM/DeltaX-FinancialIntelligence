@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "reference": {
+    "label": "dólares (Betriax)",
+    "currency": "USD",
+    "parity": 1
+  },
+  "consumers": [
+    "DeltaX-SocialImpact/Gemelo",
+    "DeltaX-SocialImpact/Harvest Intelligence",
+    "MarketAccess"
+  ],
+  "requiredOriginalFields": [
+    "country",
+    "product",
+    "period",
+    "frequency",
+    "value",
+    "currency",
+    "unit",
+    "marketLevel",
+    "source"
+  ],
+  "conversionFields": [
+    "usdValue",
+    "betriaxDollarValue",
+    "fx",
+    "conversionStatus"
+  ],
+  "rules": [
+    "Preserve original monetary values and units",
+    "Match exchange rate to original observation period and currency regime",
+    "Annual rates only for annual observations",
+    "Monthly rates only for monthly observations",
+    "Daily rates only for daily observations",
+    "Do not convert physical trade quantities",
+    "Do not convert already USD-denominated trade values twice",
+    "Retain missing conversions as null",
+    "Do not infer historical currency from current national currency",
+    "Keep forecast FX scenarios distinct from observed FX"
+  ],
+  "annualSource": "https://api.worldbank.org/v2/indicator/PA.NUS.FCRF",
+  "monthlyDailyStatus": "pending acquisition"
+}
