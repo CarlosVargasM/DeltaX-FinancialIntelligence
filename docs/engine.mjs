@@ -18,7 +18,6 @@ export const demoScales = Object.freeze({
 });
 
 const kinds = ["real", "estimated", "projected", "demo"];
-const minimumHouseholds = 3;
 const demoProducers = [
   { crop: "maize", quantities: [1160, 1250, 1310], costs: [30600, 32025, 33700] },
   { crop: "maize", quantities: [950, 1100, 1150], costs: [30000, 35200, 37800] },
@@ -93,7 +92,7 @@ export function summarize({
       || first.crop.localeCompare(second.crop),
   );
   // There is one synthetic household per producer.
-  const family = scale !== "producer" && households.size >= minimumHouseholds
+  const family = households.size > 0
     ? { households: households.size, marginCents: totals.marginCents, availableCents }
     : null;
   return { rows, totals, family };
