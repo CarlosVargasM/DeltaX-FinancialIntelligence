@@ -19,14 +19,13 @@ $('hdx-load').addEventListener('click',async()=>{
  if(!catalog)return;const resource=catalog.resources.find(r=>r.id===$('hdx-resources').value);if(!resource)return;
  const token=++revision;rows=[];$('hdx-rows').replaceChildren();$('hdx-export').disabled=true;$('hdx-load').disabled=true;
  try{const r=await fetch(resource.url,{signal:AbortSignal.timeout(60000)});if(!r.ok)throw Error('Recurso HTTP '+r.status);
- if(Number(r.headers.get('content-length'))>25_000_000)throw Error('Recurso supera 25 MB');
- const reader=r.body.getReader(),decoder=new TextDecoder();let size=0,content='';
- try{while(true){const next=await reader.read();if(next.done)break;size+=next.value.byteLength;if(size>25_000_000)throw Error('Recurso supera 25 MB');content+=decoder.decode(next.value,{stream:true});}content+=decoder.decode();}finally{await reader.cancel();}
+ const reader=r.body.getReader(),decoder=new TextDecoder();let content='';
+ try{while(true){const next=await reader.read();if(next.done)break;content+=decoder.decode(next.value,{stream:true});}content+=decoder.decode();}finally{await reader.cancel();}
  if(token!==revision)return;
  rows=priceRows(parseCsv(content,['countryiso3','date','market','commodity','unit','currency','pricetype','priceflag','price']),iso[catalog.country]);
  provenance={country:catalog.country,source:catalog.source,resource:resource.id,url:resource.url,retrieved_at:new Date().toISOString()};
- for(const row of rows.slice(0,500)){const tr=document.createElement('tr');for(const v of Object.values(row)){const td=document.createElement('td');td.textContent=v;tr.append(td);}$('hdx-rows').append(tr);}
- $('hdx-status').textContent=rows.length+' registros válidos; vista hasta 500. Precios publicados, no ofertas de compra ni precios en finca.';$('hdx-export').disabled=!rows.length;
+ for(const row of rows){const tr=document.createElement('tr');for(const v of Object.values(row)){const td=document.createElement('td');td.textContent=v;tr.append(td);}$('hdx-rows').append(tr);}
+ $('hdx-status').textContent=rows.length+' registros válidos. Precios publicados, no ofertas de compra ni precios en finca.';$('hdx-export').disabled=!rows.length;
  }catch(e){if(token===revision)$('hdx-status').textContent='Consulta no completada: '+e.message;}
  finally{if(catalog)$('hdx-load').disabled=!catalog.resources.length;}
 });
