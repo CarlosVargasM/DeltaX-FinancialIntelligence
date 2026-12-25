@@ -1,5 +1,8 @@
 name: Agricultural seasonality backtest
 on:
+  push:
+    paths:
+      - '.github/workflows/agricultural-seasonality-backtest.yml'
   workflow_run:
     workflows: ["Agricultural market series"]
     types: [completed]
@@ -9,7 +12,7 @@ permissions:
   contents: read
 jobs:
   backtest:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
