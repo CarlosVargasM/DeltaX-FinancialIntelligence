@@ -1,0 +1,72 @@
+name: Agricultural price conversion
+on:
+  push:
+    paths:
+      - '.github/workflows/agricultural-price-conversion.yml'
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: regional-agricultural-data
+          run-id: 51802257129
+          github-token: ${{ github.token }}
+          path: acquired
+      - uses: actions/download-artifact@v4
+        with:
+          name: reconciled-agricultural-fx
+          run-id: 51811282872
+          github-token: ${{ github.token }}
+          path: fx
+      - run: |
+          pip install pycountry Babel
+          mkdir -p converted
+          python - <<'PY'
+          import csv,json,pathlib,collections,pycountry,calendar,math
+          from datetime import date
+          from babel.numbers import get_territory_currencies
+          rates={}
+          for p in pathlib.Path('fx').glob('*.ENDA_XDC_USD_RATE.json'):
+              freq,country,_=p.name.split('.',2)
+              d=json.loads(p.read_text())['series']['docs'][0]
+              for t,v in zip(d['period'],d['value']):
+                  if isinstance(v,(int,float)) and math.isfinite(v) and v>0:rates[country,freq,t]=(v,p.name)
+          counts=collections.Counter()
+          src=next(pathlib.Path('acquired').rglob('prices.csv'))
+          with src.open(encoding='utf-8-sig',newline='') as f,open('converted/prices.jsonl','w') as out:
+              for row in csv.DictReader(f):
+                  country=pycountry.countries.get(numeric=row['Area Code (M49)'].strip().strip("'").zfill(3))
+                  y=int(row['Year']);m=row['Months'].strip()
+                  months={calendar.month_name[i]:i for i in range(1,13)}
+                  month=months.get(m);annual=m.lower() in ('annual value','annual','year')
+                  period=f'{y}-{month:02d}' if month else str(y)
+                  freq='M' if month else 'A'
+                  unit=row['Unit'];v=float(row['Value'])
+                  rec={'original':row,'period':period,'frequency':freq if month or annual else None,'referenceLabel':'dólares (Betriax)','betriaxDollarValue':None,'currency':None,'fx':None,'status':'unresolved_unit_or_period'}
+                  if month or annual:
+                      if unit.startswith('USD'):
+                          rec.update(currency='USD',betriaxDollarValue=v,fx=1,status='converted')
+                      elif unit.startswith('LCU') and country:
+                          start=date(y,month or 1,1);end=date(y,month or 12,calendar.monthrange(y,month or 12)[1])
+                          currencies=get_territory_currencies(country.alpha_2,start_date=start,end_date=end)
+                          rec['historicalCurrencyCandidates']=currencies
+                          if len(currencies)==1:
+                              rec['currency']=currencies[0]
+                              # FAOSTAT may restate historical LCU after redenomination; require explicit unit verification.
+                              candidate=rates.get((country.alpha_2,freq,period))
+                              rec.update(status='pending_source_currency_basis',candidateFX=candidate)
+                          else:rec['status']='ambiguous_currency_regime'
+                  counts[rec['status']]+=1;out.write(json.dumps(rec,ensure_ascii=False)+'\n')
+          assert sum(counts.values())==146508
+          pathlib.Path('converted/manifest.json').write_text(json.dumps(counts,indent=2))
+          print('CONVERSION',dict(counts))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: agricultural-price-conversion
+          path: converted
