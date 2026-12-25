@@ -12,16 +12,17 @@ test("reproduces the Python phase-one maize demo in integer cents", () => {
   assert.equal(rows[0].phase, "current");
 });
 
-test("preserves negative margins and withholds producer household metrics", () => {
+test("preserves negative margins and shows synthetic producer household metrics", () => {
   const { totals, family } = summarize({
     scale: "producer", area: demoScales.producer[3], period: "2026",
   });
   assert.equal(totals.marginCents, -530);
-  assert.equal(family, null);
-  assert.equal(summarize({ scale: "producer" }).family, null);
+  assert.equal(family.households, 1);
+  assert.equal(family.availableCents, 0);
+  assert.equal(summarize({ scale: "producer" }).family.households, 6);
 });
 
-test("municipal totals sum to the region and satisfy the household threshold", () => {
+test("municipal totals sum to the region and preserve household totals", () => {
   const region = summarize({ period: "2026" });
   const municipalities = demoScales.municipality.map((area) =>
     summarize({ scale: "municipality", area, period: "2026" }),
