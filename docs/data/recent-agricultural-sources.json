@@ -79,6 +79,39 @@
       "agency": "IMA",
       "url": "https://sipan.ima.gob.pa/Charts/PrecioTendencia",
       "kind": "market price series"
+    },
+    {
+      "country": "PE",
+      "agency": "MIDAGRI",
+      "url": "https://www.gob.pe/institucion/midagri/informes-publicaciones/7910469-boletin-estadistico-mensual-el-agro-en-cifras-2026",
+      "kind": "producer prices, production, inputs, trade",
+      "coverage": "2026 through August identified"
+    },
+    {
+      "country": "PE",
+      "agency": "MIDAGRI",
+      "url": "https://www.gob.pe/institucion/midagri/informes-publicaciones/1211-precios-de-alimentos",
+      "kind": "daily market prices"
+    },
+    {
+      "country": "PE",
+      "agency": "MIDAGRI",
+      "url": "https://www.gob.pe/institucion/midagri/informes-publicaciones/7804291-precios-de-productos-agrarios-en-mercados-internacionales-2026",
+      "kind": "international wholesale prices"
+    },
+    {
+      "country": "DO",
+      "agency": "Ministerio de Agricultura via Economía con Datos",
+      "url": "https://www.economiacondatos.org/datos/precios-al-productor-de-productos-agropecuarios-por-mes/",
+      "kind": "producer prices",
+      "coverage": "2018-01 to 2026-08"
+    },
+    {
+      "country": "DO",
+      "agency": "Ministerio de Agricultura via Economía con Datos",
+      "url": "https://economiacondatos.org/datos/precios-al-por-mayor-de-productos-agropecuarios-en-santo-domingo-por-mes/",
+      "kind": "wholesale prices",
+      "coverage": "2018-01 to 2026-08"
     }
   ],
   "status": "discovered, numerical ingestion pending"
