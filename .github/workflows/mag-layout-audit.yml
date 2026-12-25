@@ -1,0 +1,47 @@
+name: Audit remaining MAG layouts
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/mag-layout-audit.yml'
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: national-agricultural-extracted
+          run-id: 51798331401
+          github-token: ${{ github.token }}
+          path: extracted
+      - uses: actions/download-artifact@v4
+        with:
+          name: mag-monthly-normalized
+          run-id: 51801253061
+          github-token: ${{ github.token }}
+          path: normalized
+      - run: |
+          python - <<'PY'
+          import json,pathlib,collections
+          root=pathlib.Path('extracted')
+          audit=json.loads(pathlib.Path('normalized/normalization-audit.json').read_text())
+          layouts=[]
+          for a in audit:
+              if a['records']:continue
+              d=json.loads((root/a['table']).read_text())
+              layouts.append({'table':a['table'],'label':d['label'],'source':d['sources'][0],'sample':d['rows'][:12]})
+          pathlib.Path('layouts.json').write_text(json.dumps(layouts,ensure_ascii=False))
+          for x in layouts:
+              print('LAYOUT',x['label'],json.dumps(x['sample'][:9],ensure_ascii=False)[:1800])
+          rec=json.loads(pathlib.Path('normalized/monthly-prices.json').read_text())
+          groups=collections.defaultdict(set)
+          for x in rec:groups[(x['product'],x['period'],x['originalUnit'],x['marketLevel'])].add(x['price'])
+          print('OVERLAP',len(rec),len(groups),sum(len(v)>1 for v in groups.values()))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mag-layout-audit
+          path: layouts.json
