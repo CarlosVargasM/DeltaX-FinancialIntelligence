@@ -7,7 +7,7 @@ $('country').addEventListener('change',reset);
 $('hdx-query').addEventListener('click',async()=>{
  reset();const token=revision;$('hdx-query').disabled=true;
  try{const d=await fetchResources($('country').value);if(token!==revision)return;catalog=d;
- for(const r of d.resources){const option=document.createElement('option');option.value=r.id;option.textContent=r.name+' · '+(r.modified??'fecha no informada');$('hdx-resources').append(option);}
+ for(const r of d.resources.filter(x=>x.kind!=='markets')){const option=document.createElement('option');option.value=r.id;option.textContent=r.name+' · '+(r.modified??'fecha no informada');$('hdx-resources').append(option);}
  $('hdx-status').textContent=d.dataset+' · '+d.resources.length+' recursos CSV publicados; licencia: '+(d.license??'no informada');
  $('hdx-load').disabled=!d.resources.length;
  }catch(e){if(token===revision)$('hdx-status').textContent=e.message;}
@@ -22,7 +22,7 @@ $('hdx-load').addEventListener('click',async()=>{
  const reader=r.body.getReader(),decoder=new TextDecoder();let content='';
  try{while(true){const next=await reader.read();if(next.done)break;content+=decoder.decode(next.value,{stream:true});}content+=decoder.decode();}finally{await reader.cancel();}
  if(token!==revision)return;
- rows=priceRows(parseCsv(content,['countryiso3','date','market','commodity','unit','currency','pricetype','priceflag','price']),iso[catalog.country]);
+ rows=priceRows(parseCsv(content,['date','market','commodity','unit','currency','pricetype','priceflag','price']),iso[catalog.country]);
  provenance={country:catalog.country,source:catalog.source,resource:resource.id,url:resource.url,retrieved_at:new Date().toISOString()};
  for(const row of rows){const tr=document.createElement('tr');for(const v of Object.values(row)){const td=document.createElement('td');td.textContent=v;tr.append(td);}$('hdx-rows').append(tr);}
  $('hdx-status').textContent=rows.length+' registros válidos. Precios publicados, no ofertas de compra ni precios en finca.';$('hdx-export').disabled=!rows.length;
