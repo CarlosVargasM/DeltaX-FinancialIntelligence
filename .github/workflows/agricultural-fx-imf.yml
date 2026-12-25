@@ -13,7 +13,7 @@ jobs:
           python - <<'PY'
           import urllib.request,json,pathlib,time
           # DBnomics mirrors IMF International Financial Statistics; preserve provider metadata.
-          countries=['BO','BR','CL','CO','CR','DO','EC','SV','GT','HT','HN','MX','NI','PA','PE']
+          countries=['BO','BR','CL','CO','CR','DO','EC','SV','GT','HT','HN','MX','NI','PA','PE','BZ','CU','JM','US','PR','TT']
           report=[]
           for country in countries:
               for freq in ['M','A']:
