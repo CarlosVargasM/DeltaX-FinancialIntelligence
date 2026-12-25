@@ -11,12 +11,21 @@ jobs:
       - run: |
           mkdir -p fx
           python - <<'PY'
-          import urllib.request,json,pathlib,math
+          import urllib.request,json,pathlib,math,time
           countries={'BOL':'BOB','BRA':'BRL','CHL':'CLP','COL':'COP','CRI':'CRC','DOM':'DOP','ECU':'USD','SLV':'USD','GTM':'GTQ','HTI':'HTG','HND':'HNL','MEX':'MXN','NIC':'NIO','PAN':'PAB','PER':'PEN'}
-          rows=[];coverage={}
+          rows=[];coverage={};errors={}
+          def fetch(url):
+              for attempt in range(3):
+                  try:
+                      with urllib.request.urlopen(url,timeout=90) as response: return json.load(response)
+                  except Exception as e:
+                      if attempt==2: raise
+                      time.sleep(2**attempt)
           for country,currency in countries.items():
               url=f'https://api.worldbank.org/v2/country/{country}/indicator/PA.NUS.FCRF?format=json&date=1986:2026&per_page=100'
-              with urllib.request.urlopen(url,timeout=60) as response: data=json.load(response)
+              try: data=fetch(url)
+              except Exception as e:
+                  errors[country]=str(e);coverage[country]=0;continue
               count=0
               for o in data[1]:
                   v=o['value']
@@ -25,7 +34,7 @@ jobs:
                   rows.append({'country':country,'currentCurrency':currency,'period':o['date'],'localPerUSD':v,'frequency':'annual','source':url,'currencyRegimeVerified':False})
                   count+=1
               coverage[country]=count
-          assert all(coverage.values())
+          pathlib.Path('fx/errors.json').write_text(json.dumps(errors,indent=2))
           pathlib.Path('fx/annual.json').write_text(json.dumps(rows,indent=2))
           pathlib.Path('fx/coverage.json').write_text(json.dumps(coverage,indent=2))
           print('FX',len(rows),coverage)
@@ -34,3 +43,5 @@ jobs:
         with:
           name: agricultural-annual-fx
           path: fx
+      - run: |
+          python -c "import json; assert all(json.load(open('fx/coverage.json')).values()), 'Incomplete FX coverage; see retained artifact'"
