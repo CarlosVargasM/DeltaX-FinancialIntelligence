@@ -1,0 +1,68 @@
+{
+  "reference": "dólares (Betriax)",
+  "coveragePolicy": "All observed agricultural price countries and trade partners; no fixed currency limit; resolve historical currency by observation date",
+  "priorityMarkets": {
+    "SV": [
+      "SLV",
+      "GTM",
+      "HND",
+      "NIC",
+      "CRI",
+      "BLZ",
+      "PAN",
+      "MEX"
+    ],
+    "PE": [
+      "PER",
+      "ECU",
+      "COL",
+      "BRA",
+      "BOL",
+      "CHL"
+    ],
+    "DO": [
+      "DOM",
+      "HTI",
+      "CUB",
+      "JAM",
+      "USA",
+      "PRI",
+      "TTO"
+    ],
+    "PA": [
+      "PAN",
+      "CRI",
+      "COL",
+      "NIC",
+      "HND",
+      "GTM",
+      "SLV",
+      "MEX"
+    ]
+  },
+  "currentCurrency": {
+    "SLV": "USD",
+    "GTM": "GTQ",
+    "HND": "HNL",
+    "NIC": "NIO",
+    "CRI": "CRC",
+    "BLZ": "BZD",
+    "PAN": "PAB",
+    "MEX": "MXN",
+    "PER": "PEN",
+    "ECU": "USD",
+    "COL": "COP",
+    "BRA": "BRL",
+    "BOL": "BOB",
+    "CHL": "CLP",
+    "DOM": "DOP",
+    "HTI": "HTG",
+    "CUB": "CUP",
+    "JAM": "JMD",
+    "USA": "USD",
+    "PRI": "USD",
+    "TTO": "TTD"
+  },
+  "historicalCurrencyResolution": "required",
+  "automaticTradePartnerExpansion": "required; implementation pending"
+}
