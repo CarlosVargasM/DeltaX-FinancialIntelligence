@@ -1,0 +1,50 @@
+name: Agricultural seasonality backtest
+on:
+  workflow_run:
+    workflows: ["Agricultural market series"]
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  backtest:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: agricultural-market-series
+          run-id: ${{ github.event.workflow_run.id || '51812476526' }}
+          github-token: ${{ github.token }}
+          path: input
+      - run: |
+          mkdir -p results
+          python - <<'PY'
+          import json,pathlib,statistics,collections,math
+          def month(p):
+              y,m=map(int,p.split('-'));return y*12+m-1
+          results=[];skips=collections.Counter()
+          for line in pathlib.Path('input/market-series.jsonl').open():
+              s=json.loads(line)
+              if s['frequency']!='M':continue
+              if s['elementCode']!='5539':
+                  skips['monetary_basis_requires_verification']+=1;continue
+              d={month(o['period']):o['value'] for o in s['observations'] if o['value']>0}
+              changes={t:math.log(v/d[t-1]) for t,v in d.items() if t-1 in d}
+              errors=[];baseline=[]
+              for t in sorted(changes):
+                  past=[v for k,v in changes.items() if k<t and k%12==t%12]
+                  if len(past)<3:continue
+                  predicted=d[t-1]*math.exp(statistics.mean(past))
+                  errors.append(abs(predicted-d[t]));baseline.append(abs(d[t-1]-d[t]))
+              if len(errors)<12:skips['insufficient_backtest']+=1;continue
+              a=statistics.mean(errors);b=statistics.mean(baseline)
+              results.append({'areaM49':s['areaM49'],'itemCode':s['itemCode'],'source':s['source'],'unit':'price index','testCount':len(errors),'maeSeasonal':a,'maePersistence':b,'beatsPersistence':a<b,'operationalApproval':False})
+          pathlib.Path('results/backtest.json').write_text(json.dumps(results))
+          print('BACKTEST',len(results),'beats persistence',sum(x['beatsPersistence'] for x in results),'skipped',dict(skips))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: agricultural-seasonality-backtest
+          path: results
