@@ -1,0 +1,60 @@
+name: Normalize MAG monthly prices
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/national-mag-monthly.yml'
+jobs:
+  normalize:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: national-agricultural-extracted
+          run-id: 51798331401
+          github-token: ${{ github.token }}
+          path: extracted
+      - run: |
+          python - <<'PY'
+          import pathlib,json,re,unicodedata,math,collections
+          def norm(v):return ''.join(c for c in unicodedata.normalize('NFD',str(v).upper().strip()) if unicodedata.category(c)!='Mn')
+          months='ENERO FEBRERO MARZO ABRIL MAYO JUNIO JULIO AGOSTO SEPTIEMBRE OCTUBRE NOVIEMBRE DICIEMBRE'.split()
+          records=[];audit=[]
+          for p in sorted(pathlib.Path('extracted').glob('*.json')):
+              if p.name=='manifest.json':continue
+              d=json.loads(p.read_text());s=d['sources'][0]
+              if s['country']!='SV' or s['kind']!='wholesale_retail':continue
+              rows=d['rows'];n=0
+              for i,row in enumerate(rows):
+                  cols={j:months.index(norm(v))+1 for j,v in enumerate(row) if norm(v) in months}
+                  if len(cols)!=12:continue
+                  years=[j for j,v in enumerate(row) if norm(v) in ('ANO','ANOS')]
+                  if len(years)!=1:continue
+                  context=' '.join(str(v) for r in rows[:i] for v in r if v is not None)
+                  title=re.search(r'PRECIOS\s+PROMEDIO\s+MENSUALES\s+DE\s+(.+?)(?=\s+A[NÑ]OS?\s*:|\s+NIVEL|$)',context,re.I)
+                  unit=re.search(r'UNIDAD DE MEDIDA\s*:\s*([^)]*)',context,re.I)
+                  level=re.search(r'NIVEL\s+(MAYORISTA|MINORISTA|PRODUCTOR)',context,re.I)
+                  if not (title and unit and level):continue
+                  for k,r in enumerate(rows[i+1:],i+1):
+                      y=str(r[years[0]]) if len(r)>years[0] else ''
+                      if not re.fullmatch(r'(19|20)\d{2}(\.0)?',y):continue
+                      for j,m in cols.items():
+                          v=r[j] if j<len(r) else None
+                          if isinstance(v,(int,float)) and not isinstance(v,bool) and math.isfinite(v) and v>0:
+                              records.append({'country':'SV','product':title.group(1).strip(),'period':f'{int(float(y)):04d}-{m:02d}','price':v,'originalUnit':unit.group(1).strip(),'marketLevel':level.group(1).lower(),'source':s,'table':p.name,'row':k,'column':j});n+=1
+              audit.append({'table':p.name,'records':n,'status':'parsed' if n else 'review_required'})
+          pathlib.Path('monthly-prices.json').write_text(json.dumps(records,ensure_ascii=False))
+          pathlib.Path('normalization-audit.json').write_text(json.dumps(audit,ensure_ascii=False))
+          print('NORMALIZED',json.dumps({'records':len(records),'tables':len(audit),'parsed':sum(x['records']>0 for x in audit),'products':sorted(set(x['product'] for x in records)),'periods':sorted(set(x['period'] for x in records))[:1]+sorted(set(x['period'] for x in records))[-1:]}))
+          assert records
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mag-monthly-normalized
+          path: |
+            monthly-prices.json
+            normalization-audit.json
