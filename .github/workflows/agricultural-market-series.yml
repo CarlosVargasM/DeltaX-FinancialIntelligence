@@ -1,0 +1,48 @@
+name: Agricultural market series
+on:
+  push:
+    paths:
+      - '.github/workflows/agricultural-market-series.yml'
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  series:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: agricultural-standardized-prices
+          run-id: 51812397386
+          github-token: ${{ github.token }}
+          path: normalized
+      - run: |
+          mkdir -p series
+          python - <<'PY'
+          import json,collections,pathlib,calendar
+          groups=collections.defaultdict(dict);conflicts=set()
+          for l in pathlib.Path('normalized/prices.jsonl').open():
+              r=json.loads(l);x=r['original'];code=x['Element Code']
+              if code not in ('5530','5532','5539'):continue
+              if not r.get('frequency'):continue
+              k=(x['Area Code (M49)'],x['Item Code'],code,r['frequency'])
+              p=r['period'];v=float(x['Value'])
+              obs={'period':p,'value':v,'flag':x['Flag'],'currency':r.get('currency'),'currencyCandidates':r.get('historicalCurrencyCandidates',[])}
+              if p in groups[k] and groups[k][p]!=obs:conflicts.add((k,p))
+              else:groups[k][p]=obs
+          counts=collections.Counter()
+          with open('series/market-series.jsonl','w') as f:
+              for k,g in sorted(groups.items()):
+                  a,i,c,freq=k
+                  obs=[g[p] for p in sorted(g) if (k,p) not in conflicts]
+                  if not obs:continue
+                  counts[(c,freq)]+=1
+                  f.write(json.dumps({'areaM49':a.strip("'"),'itemCode':i,'elementCode':c,'frequency':freq,'marketLevel':'producer','unit':'index' if c=='5539' else 'per tonne','source':'FAOSTAT Producer Prices','observations':obs})+'\n')
+          print('MARKET SERIES',dict((str(k),v) for k,v in counts.items()),'conflicts',len(conflicts))
+          pathlib.Path('series/manifest.json').write_text(json.dumps({'series':sum(counts.values()),'conflictingPeriods':len(conflicts)}))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: agricultural-market-series
+          path: series
