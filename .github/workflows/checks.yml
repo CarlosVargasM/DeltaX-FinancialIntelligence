@@ -32,6 +32,7 @@ jobs:
           if-no-files-found: ignore
       - run: |
           node --input-type=module <<'JS'
+          process.on('uncaughtException',e=>{console.log('::error::'+(e.stack+' '+(e.cause??'')).split('\n').slice(0,3).join(' '));process.exit(1)});
           import assert from 'node:assert/strict';
           import {loadMaster,context,MASTER_URL} from './docs/cooperative-context.mjs';
           import {loadMaster as insurance} from './docs/modules/insurance/cooperative-context.mjs';
