@@ -1,0 +1,25 @@
+{
+  "schema": "deltax.faostat-producer-prices/1",
+  "source": "FAOSTAT Producer Prices",
+  "source_url": "https://www.fao.org/faostat/en/#data/PP",
+  "artifact_run": "51812476526",
+  "source_sha256": "ab3a7eff5a4f0786c3bc87b12c8445061c3066c71366f276741c02570759f75b",
+  "countries": {
+    "214": {
+      "file": "214.json",
+      "items": 68
+    },
+    "222": {
+      "file": "222.json",
+      "items": 52
+    },
+    "591": {
+      "file": "591.json",
+      "items": 32
+    },
+    "604": {
+      "file": "604.json",
+      "items": 101
+    }
+  }
+}
