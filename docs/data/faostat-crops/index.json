@@ -1,0 +1,32 @@
+{
+  "schema": "deltax.faostat-crops/1",
+  "source": "https://bulks-faostat.fao.org/production/Production_Crops_Livestock_E_All_Data_(Normalized).zip",
+  "source_sha256": "c5835418c18f9322e7decbd6800f93a216eaae3cdfa31acb08f0518c0c6d6853",
+  "retrieved_at": "2026-12-26T21:30:15.506913+00:00",
+  "countries": {
+    "214": {
+      "name": "Dominican Republic",
+      "file": "214.json",
+      "items": 70,
+      "observations": 3585
+    },
+    "222": {
+      "name": "El Salvador",
+      "file": "222.json",
+      "items": 56,
+      "observations": 3067
+    },
+    "591": {
+      "name": "Panama",
+      "file": "591.json",
+      "items": 55,
+      "observations": 2588
+    },
+    "604": {
+      "name": "Peru",
+      "file": "604.json",
+      "items": 108,
+      "observations": 6137
+    }
+  }
+}
