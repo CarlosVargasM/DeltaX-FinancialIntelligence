@@ -1,0 +1,393 @@
+{
+  "schema": "deltax.mida-cost-reference/1",
+  "country_m49": "591",
+  "currency": "PAB",
+  "unit": "PAB/ha",
+  "source": "MIDA Dirección de Agricultura, Panamá",
+  "artifact_id": 17855721174,
+  "source_run_id": 51802750022,
+  "artifact_sha256": "a1074118e87b4af5fdd466e9cca15a651fd7d1ea3f77b8db65e56be35d6b4fba",
+  "rows": [
+    {
+      "crop": "arroz",
+      "system": "mecanizado en secano",
+      "cost_pab_ha_by_year": [
+        2454.66
+      ],
+      "basis": "crop_cycle",
+      "period": "2026-2027",
+      "source_url": "https://mida.gob.pa/wp-content/uploads/2026/05/Costo-de-produccion-normativo-de-arroz-2026-2027.pdf",
+      "pdf_sha256": "a367dc3b0eaab57b684578913f280e788bfd2e19fed21eb5e66ee319661bc2a1",
+      "page": 1
+    },
+    {
+      "crop": "maíz",
+      "system": "mecanizado híbrido",
+      "cost_pab_ha_by_year": [
+        2565.98
+      ],
+      "basis": "crop_cycle",
+      "period": "2026-2027",
+      "source_url": "https://mida.gob.pa/wp-content/uploads/2026/05/Costo-de-produccion-normativo-de-maiz-2026-2027.pdf",
+      "pdf_sha256": "045b4db03fdfd68b7d9cb8cb55506070575e76c02d6b829390246248deef00e0",
+      "page": 1
+    },
+    {
+      "crop": "maíz",
+      "system": "chuzo con tecnología",
+      "cost_pab_ha_by_year": [
+        2049.86
+      ],
+      "basis": "crop_cycle",
+      "period": "2026-2027",
+      "source_url": "https://mida.gob.pa/wp-content/uploads/2026/05/Costo-de-produccion-normativo-de-maiz-2026-2027.pdf",
+      "pdf_sha256": "045b4db03fdfd68b7d9cb8cb55506070575e76c02d6b829390246248deef00e0",
+      "page": 2
+    },
+    {
+      "crop": "sorgo",
+      "system": "mecanizado híbrido",
+      "cost_pab_ha_by_year": [
+        2226.39
+      ],
+      "basis": "crop_cycle",
+      "period": "2026-2027",
+      "source_url": "https://mida.gob.pa/wp-content/uploads/2026/05/Costo-de-produccion-normativo-de-maiz-2026-2027.pdf",
+      "pdf_sha256": "045b4db03fdfd68b7d9cb8cb55506070575e76c02d6b829390246248deef00e0",
+      "page": 3
+    },
+    {
+      "crop": "poroto",
+      "system": "chuzo con tecnología",
+      "cost_pab_ha_by_year": [
+        1811.98
+      ],
+      "basis": "crop_cycle",
+      "period": "2026-2027",
+      "source_url": "https://mida.gob.pa/wp-content/uploads/2026/06/Costo-de-Produccion-de-leguminosas-2026-2027.pdf",
+      "pdf_sha256": "1e236f4425703beb283194f2808aa925963f9a7244a2d1f2e57a79364913765f",
+      "page": 1
+    },
+    {
+      "crop": "frijol vigna",
+      "system": "normativo",
+      "cost_pab_ha_by_year": [
+        1083.87
+      ],
+      "basis": "crop_cycle",
+      "period": "2026-2027",
+      "source_url": "https://mida.gob.pa/wp-content/uploads/2026/06/Costo-de-Produccion-de-leguminosas-2026-2027.pdf",
+      "pdf_sha256": "1e236f4425703beb283194f2808aa925963f9a7244a2d1f2e57a79364913765f",
+      "page": 2
+    },
+    {
+      "crop": "guandú verde",
+      "system": "chuzo con tecnología",
+      "cost_pab_ha_by_year": [
+        2646.48
+      ],
+      "basis": "crop_cycle",
+      "period": "2026-2027",
+      "source_url": "https://mida.gob.pa/wp-content/uploads/2026/06/Costo-de-Produccion-de-leguminosas-2026-2027.pdf",
+      "pdf_sha256": "1e236f4425703beb283194f2808aa925963f9a7244a2d1f2e57a79364913765f",
+      "page": 3
+    },
+    {
+      "crop": "melón",
+      "system": "Galia y Piel de Sapo, goteo",
+      "cost_pab_ha_by_year": [
+        10636.24
+      ],
+      "basis": "crop_cycle",
+      "period": "2026-2027",
+      "source_url": "https://mida.gob.pa/wp-content/uploads/2026/06/Costos-de-produccion-Cucurbitaceas-2026-2027.pdf",
+      "pdf_sha256": "a1f7c631c7ea9458b289c3f3d1c88e012950f8ae0026ab3849128427f842808c",
+      "page": 1
+    },
+    {
+      "crop": "melón",
+      "system": "Cantaloupe, goteo",
+      "cost_pab_ha_by_year": [
+        9961.09
+      ],
+      "basis": "crop_cycle",
+      "period": "2026-2027",
+      "source_url": "https://mida.gob.pa/wp-content/uploads/2026/06/Costos-de-produccion-Cucurbitaceas-2026-2027.pdf",
+      "pdf_sha256": "a1f7c631c7ea9458b289c3f3d1c88e012950f8ae0026ab3849128427f842808c",
+      "page": 2
+    },
+    {
+      "crop": "sandía",
+      "system": "triploide sin semilla, goteo",
+      "cost_pab_ha_by_year": [
+        8997.25
+      ],
+      "basis": "crop_cycle",
+      "period": "2026-2027",
+      "source_url": "https://mida.gob.pa/wp-content/uploads/2026/06/Costos-de-produccion-Cucurbitaceas-2026-2027.pdf",
+      "pdf_sha256": "a1f7c631c7ea9458b289c3f3d1c88e012950f8ae0026ab3849128427f842808c",
+      "page": 3
+    },
+    {
+      "crop": "sandía",
+      "system": "Quetzaly, goteo acolchado",
+      "cost_pab_ha_by_year": [
+        8770.3
+      ],
+      "basis": "crop_cycle",
+      "period": "2026-2027",
+      "source_url": "https://mida.gob.pa/wp-content/uploads/2026/06/Costos-de-produccion-Cucurbitaceas-2026-2027.pdf",
+      "pdf_sha256": "a1f7c631c7ea9458b289c3f3d1c88e012950f8ae0026ab3849128427f842808c",
+      "page": 4
+    },
+    {
+      "crop": "sandía",
+      "system": "Quetzaly, goteo",
+      "cost_pab_ha_by_year": [
+        6342.95
+      ],
+      "basis": "crop_cycle",
+      "period": "2026-2027",
+      "source_url": "https://mida.gob.pa/wp-content/uploads/2026/06/Costos-de-produccion-Cucurbitaceas-2026-2027.pdf",
+      "pdf_sha256": "a1f7c631c7ea9458b289c3f3d1c88e012950f8ae0026ab3849128427f842808c",
+      "page": 5
+    },
+    {
+      "crop": "zapallo",
+      "system": "goteo",
+      "cost_pab_ha_by_year": [
+        4790.29
+      ],
+      "basis": "crop_cycle",
+      "period": "2026-2027",
+      "source_url": "https://mida.gob.pa/wp-content/uploads/2026/06/Costos-de-produccion-Cucurbitaceas-2026-2027.pdf",
+      "pdf_sha256": "a1f7c631c7ea9458b289c3f3d1c88e012950f8ae0026ab3849128427f842808c",
+      "page": 7
+    },
+    {
+      "crop": "cebolla",
+      "system": "tierras altas",
+      "cost_pab_ha_by_year": [
+        12919.8
+      ],
+      "basis": "crop_cycle",
+      "period": "2026-2027",
+      "source_url": "https://mida.gob.pa/wp-content/uploads/2026/06/Costos-de-produccion-Hortalizas-2026-2027.pdf",
+      "pdf_sha256": "08176b0674c6a521940694252c03e36da776b66e410bbe80c4bc985007fb65ea",
+      "page": 1
+    },
+    {
+      "crop": "cebolla",
+      "system": "goteo",
+      "cost_pab_ha_by_year": [
+        19628.01
+      ],
+      "basis": "crop_cycle",
+      "period": "2026-2027",
+      "source_url": "https://mida.gob.pa/wp-content/uploads/2026/06/Costos-de-produccion-Hortalizas-2026-2027.pdf",
+      "pdf_sha256": "08176b0674c6a521940694252c03e36da776b66e410bbe80c4bc985007fb65ea",
+      "page": 2
+    },
+    {
+      "crop": "cebolla",
+      "system": "tradicional",
+      "cost_pab_ha_by_year": [
+        13316.68
+      ],
+      "basis": "crop_cycle",
+      "period": "2026-2027",
+      "source_url": "https://mida.gob.pa/wp-content/uploads/2026/06/Costos-de-produccion-Hortalizas-2026-2027.pdf",
+      "pdf_sha256": "08176b0674c6a521940694252c03e36da776b66e410bbe80c4bc985007fb65ea",
+      "page": 3
+    },
+    {
+      "crop": "papa",
+      "system": "normativo",
+      "cost_pab_ha_by_year": [
+        16888.42
+      ],
+      "basis": "crop_cycle",
+      "period": "2026-2027",
+      "source_url": "https://mida.gob.pa/wp-content/uploads/2026/06/Costos-de-produccion-Hortalizas-2026-2027.pdf",
+      "pdf_sha256": "08176b0674c6a521940694252c03e36da776b66e410bbe80c4bc985007fb65ea",
+      "page": 4
+    },
+    {
+      "crop": "café",
+      "system": "robusta tecnificado asociado con plátano",
+      "cost_pab_ha_by_year": [
+        8152.71,
+        3740.37,
+        4165.55,
+        4550.22,
+        5303.23
+      ],
+      "basis": "establishment_years",
+      "period": "2026-2027",
+      "source_url": "https://mida.gob.pa/wp-content/uploads/2026/07/Costo-de-produccion-normativo-de-cafe-2026-2027.pdf",
+      "pdf_sha256": "8283d7537d27d1c504d884f9d0cff0513828004a31894e98dfa5dc540bd60112",
+      "page": 1
+    },
+    {
+      "crop": "café",
+      "system": "robusta tecnificado",
+      "cost_pab_ha_by_year": [
+        7869.91,
+        4297.17,
+        5097.32,
+        5506.17,
+        6476.19
+      ],
+      "basis": "establishment_years",
+      "period": "2026-2027",
+      "source_url": "https://mida.gob.pa/wp-content/uploads/2026/07/Costo-de-produccion-normativo-de-cafe-2026-2027.pdf",
+      "pdf_sha256": "8283d7537d27d1c504d884f9d0cff0513828004a31894e98dfa5dc540bd60112",
+      "page": 2
+    },
+    {
+      "crop": "café",
+      "system": "arábica alta densidad, tierras altas",
+      "cost_pab_ha_by_year": [
+        6811.82,
+        4866.85,
+        7220.16
+      ],
+      "basis": "establishment_years",
+      "period": "2026-2027",
+      "source_url": "https://mida.gob.pa/wp-content/uploads/2026/07/Costo-de-produccion-normativo-de-cafe-2026-2027.pdf",
+      "pdf_sha256": "8283d7537d27d1c504d884f9d0cff0513828004a31894e98dfa5dc540bd60112",
+      "page": 3
+    },
+    {
+      "crop": "plátano",
+      "system": "alta densidad con riego",
+      "cost_pab_ha_by_year": [
+        10061.91,
+        5974.07,
+        6475.2
+      ],
+      "basis": "establishment_years",
+      "period": "2026-2027",
+      "source_url": "https://mida.gob.pa/wp-content/uploads/2026/07/Costos-de-produccion-Platanos-2026-2027.pdf",
+      "pdf_sha256": "d27702e0b3616249c617230bf2a3fe577235f0ba4f78179a43071a1ac17ff012",
+      "page": 1
+    },
+    {
+      "crop": "plátano",
+      "system": "media densidad con riego",
+      "cost_pab_ha_by_year": [
+        8794.69,
+        5432.77,
+        5514.16
+      ],
+      "basis": "establishment_years",
+      "period": "2026-2027",
+      "source_url": "https://mida.gob.pa/wp-content/uploads/2026/07/Costos-de-produccion-Platanos-2026-2027.pdf",
+      "pdf_sha256": "d27702e0b3616249c617230bf2a3fe577235f0ba4f78179a43071a1ac17ff012",
+      "page": 2
+    },
+    {
+      "crop": "plátano",
+      "system": "tradicional",
+      "cost_pab_ha_by_year": [
+        3571.79,
+        1379.45,
+        1084.92
+      ],
+      "basis": "establishment_years",
+      "period": "2026-2027",
+      "source_url": "https://mida.gob.pa/wp-content/uploads/2026/07/Costos-de-produccion-Platanos-2026-2027.pdf",
+      "pdf_sha256": "d27702e0b3616249c617230bf2a3fe577235f0ba4f78179a43071a1ac17ff012",
+      "page": 3
+    },
+    {
+      "crop": "plátano",
+      "system": "Darién",
+      "cost_pab_ha_by_year": [
+        3611.41,
+        1388.02,
+        1388.02
+      ],
+      "basis": "establishment_years",
+      "period": "2026-2027",
+      "source_url": "https://mida.gob.pa/wp-content/uploads/2026/07/Costos-de-produccion-Platanos-2026-2027.pdf",
+      "pdf_sha256": "d27702e0b3616249c617230bf2a3fe577235f0ba4f78179a43071a1ac17ff012",
+      "page": 4
+    },
+    {
+      "crop": "ñame",
+      "system": "diamante secano",
+      "cost_pab_ha_by_year": [
+        6152.78
+      ],
+      "basis": "crop_cycle",
+      "period": "2026-2027",
+      "source_url": "https://mida.gob.pa/wp-content/uploads/2026/07/Costos-de-produccion-Raices-y-Tuberculos-2026-2027.pdf",
+      "pdf_sha256": "b15771587d65de3da46f07381ad70343d8d3e68781a1cc3fa08986cbe7d4f801",
+      "page": 1
+    },
+    {
+      "crop": "yuca",
+      "system": "secano",
+      "cost_pab_ha_by_year": [
+        3569.76
+      ],
+      "basis": "crop_cycle",
+      "period": "2026-2027",
+      "source_url": "https://mida.gob.pa/wp-content/uploads/2026/07/Costos-de-produccion-Raices-y-Tuberculos-2026-2027.pdf",
+      "pdf_sha256": "b15771587d65de3da46f07381ad70343d8d3e68781a1cc3fa08986cbe7d4f801",
+      "page": 2
+    },
+    {
+      "crop": "otoe",
+      "system": "secano",
+      "cost_pab_ha_by_year": [
+        5564.28
+      ],
+      "basis": "crop_cycle",
+      "period": "2026-2027",
+      "source_url": "https://mida.gob.pa/wp-content/uploads/2026/07/Costos-de-produccion-Raices-y-Tuberculos-2026-2027.pdf",
+      "pdf_sha256": "b15771587d65de3da46f07381ad70343d8d3e68781a1cc3fa08986cbe7d4f801",
+      "page": 3
+    },
+    {
+      "crop": "jengibre",
+      "system": "normativo",
+      "cost_pab_ha_by_year": [
+        4112.16
+      ],
+      "basis": "crop_cycle",
+      "period": "2026-2027",
+      "source_url": "https://mida.gob.pa/wp-content/uploads/2026/07/Costos-de-produccion-Raices-y-Tuberculos-2026-2027.pdf",
+      "pdf_sha256": "b15771587d65de3da46f07381ad70343d8d3e68781a1cc3fa08986cbe7d4f801",
+      "page": 4
+    },
+    {
+      "crop": "camote",
+      "system": "secano",
+      "cost_pab_ha_by_year": [
+        2459.13
+      ],
+      "basis": "crop_cycle",
+      "period": "2026-2027",
+      "source_url": "https://mida.gob.pa/wp-content/uploads/2026/07/Costos-de-produccion-Raices-y-Tuberculos-2026-2027.pdf",
+      "pdf_sha256": "b15771587d65de3da46f07381ad70343d8d3e68781a1cc3fa08986cbe7d4f801",
+      "page": 5
+    },
+    {
+      "crop": "pitahaya",
+      "system": "estimación 2026",
+      "cost_pab_ha_by_year": [
+        24160.61,
+        3417.7,
+        3046.55,
+        2953.9
+      ],
+      "basis": "establishment_years",
+      "period": "2026",
+      "source_url": "https://mida.gob.pa/wp-content/uploads/2026/08/Costo-de-Produccion-de-Pitahaya-2026-2027.pdf",
+      "pdf_sha256": "b1be9bfee9e8fb4e640e55f22c2b8c68b23a22825e9a60b8cfd0c16e91187ef9",
+      "page": 1
+    }
+  ]
+}
