@@ -1,0 +1,44 @@
+name: Publish shared producer-price reference
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scripts/publish_producer_reference.py
+      - .github/workflows/faostat-producer-reference.yml
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: faostat-producer-reference
+  cancel-in-progress: false
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - id: latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run=$(gh api "repos/${{ github.repository }}/actions/workflows/468215624/runs?status=success&per_page=1" --jq '.workflow_runs[0].id')
+          test "$run" != null
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          name: agricultural-market-series
+          run-id: ${{ steps.latest.outputs.run }}
+          github-token: ${{ github.token }}
+          path: acquired
+      - run: python scripts/publish_producer_reference.py acquired/market-series.jsonl --run ${{ steps.latest.outputs.run }}
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/data/faostat-producer-prices/
+          git diff --cached --quiet && exit 0
+          git commit -m 'Publish existing FAOSTAT producer-price reference'
+          git pull --rebase origin main
+          git push origin HEAD:main
