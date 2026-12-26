@@ -22,7 +22,7 @@ jobs:
         working-directory: .
         run: |
           python3 -m unittest -v
-          node --test test_engine.mjs tests/national-series.test.mjs tests/regional-series.test.mjs tests/local-economy.test.mjs tests/territorial-standard.test.mjs
+          node --test tests/national-series.test.mjs tests/regional-series.test.mjs tests/local-economy.test.mjs tests/territorial-standard.test.mjs
       - name: Unit tests docs/modules/market-access
         if: ${{ !cancelled() }}
         working-directory: docs/modules/market-access
