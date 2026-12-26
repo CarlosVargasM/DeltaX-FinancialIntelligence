@@ -1,7 +1,7 @@
 name: Integrated modules offline checks
 on:
   push:
-    branches: ['integration/financial-intelligence']
+    branches: ['main', 'integration/financial-intelligence']
   workflow_dispatch:
 permissions:
   contents: read
