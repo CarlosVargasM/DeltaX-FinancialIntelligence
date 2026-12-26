@@ -11,18 +11,13 @@ jobs:
   convert:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: regional-agricultural-data
           run-id: 51802257129
           github-token: ${{ github.token }}
           path: acquired
-      - uses: actions/download-artifact@v4
-        with:
-          name: reconciled-agricultural-fx
-          run-id: 51811282872
-          github-token: ${{ github.token }}
-          path: fx
       - run: |
           pip install pycountry Babel
           mkdir -p converted
@@ -31,11 +26,12 @@ jobs:
           from datetime import date
           from babel.numbers import get_territory_currencies
           rates={}
-          for p in pathlib.Path('fx').glob('*.ENDA_XDC_USD_RATE.json'):
-              freq,country,_=p.name.split('.',2)
-              d=json.loads(p.read_text())['series']['docs'][0]
-              for t,v in zip(d['period'],d['value']):
-                  if isinstance(v,(int,float)) and math.isfinite(v) and v>0:rates[country,freq,t]=(v,p.name)
+          official=json.loads(pathlib.Path('docs/data/official-exchange-rates.json').read_text())
+          for iso3,entry in official['rates'].items():
+              country=pycountry.countries.get(alpha_3=iso3)
+              for freq in 'AM':
+                  for period,value in entry.get(freq,{}).items():
+                      if country:rates[country.alpha_2,freq,period]=(value,official['publisher'])
           counts=collections.Counter()
           src=next(pathlib.Path('acquired').rglob('prices.csv'))
           with src.open(encoding='utf-8-sig',newline='') as f,open('converted/prices.jsonl','w') as out:

@@ -39,6 +39,7 @@
     "Do not infer historical currency from current national currency",
     "Keep forecast FX scenarios distinct from observed FX"
   ],
-  "annualSource": "https://api.worldbank.org/v2/indicator/PA.NUS.FCRF",
-  "monthlyDailyStatus": "pending acquisition"
+  "annualSource": "docs/data/official-exchange-rates.json (IMF, Exchange Rates)",
+  "monthlySource": "docs/data/official-exchange-rates.json (IMF, Exchange Rates)",
+  "dailyStatus": "not acquired"
 }

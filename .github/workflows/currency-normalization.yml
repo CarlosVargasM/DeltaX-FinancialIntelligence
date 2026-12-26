@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'docs/modules/market-access/currency-normalization*'
+      - 'docs/data/official-exchange-rates.json'
       - '.github/workflows/currency-normalization.yml'
   workflow_dispatch:
 jobs:

@@ -1,0 +1,27 @@
+name: Official exchange rates
+on:
+  schedule:
+    - cron: '20 9 5,20 * *'
+  push:
+    branches: [main]
+    paths: ['scripts/exchange_rates.py', '.github/workflows/official-exchange-rates.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: official-exchange-rates
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest test_exchange_rates -v
+      - run: python3 scripts/exchange_rates.py
+      - run: |
+          git diff --quiet -- docs/data/official-exchange-rates.json && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update official exchange rates" -- docs/data/official-exchange-rates.json
+          git pull --rebase origin main
+          git push
