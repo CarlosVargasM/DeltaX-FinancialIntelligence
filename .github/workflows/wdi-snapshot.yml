@@ -3,8 +3,8 @@ on:
   push:
     branches: [main]
     paths:
-      - .github/workflows/wdi-bulk.yml
-      - scripts/wdi_bulk.py
+      - .github/workflows/wdi-snapshot.yml
+      - scripts/wdi_snapshot.py
   workflow_dispatch:
 permissions:
   contents: write
@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Download, verify coverage and compare with the published snapshot
         shell: bash
-        run: python3 scripts/wdi_bulk.py 2>&1 | tee log.txt || { echo "::error::$(tail -1 log.txt | cut -c1-400)"; exit 1; }
+        run: python3 scripts/wdi_snapshot.py 2>&1 | tee log.txt || { echo "::error::$(tail -1 log.txt | cut -c1-400)"; exit 1; }
       - name: Publish only new or revised observations
         run: |
           git config user.name 'github-actions[bot]'
