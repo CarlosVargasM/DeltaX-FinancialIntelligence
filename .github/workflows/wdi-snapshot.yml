@@ -5,6 +5,8 @@ on:
     paths:
       - .github/workflows/wdi-snapshot.yml
       - scripts/wdi_snapshot.py
+  schedule:
+    - cron: '20 6 9 * *'
   workflow_dispatch:
 permissions:
   contents: write

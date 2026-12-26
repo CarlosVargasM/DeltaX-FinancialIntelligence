@@ -1,0 +1,59 @@
+{
+ "schema": "deltax.wfp-food-prices/1",
+ "source": "WFP / HDX",
+ "retrieved_at": "2026-12-26T19:15:53+00:00",
+ "countries": {
+  "El Salvador": {
+   "file": "slv.csv",
+   "resource_id": "843fb265-6f80-4d86-ae41-ef89b6daff15",
+   "name": "El Salvador - Food Prices",
+   "dataset": "El Salvador - Food Prices",
+   "source_url": "https://data.humdata.org/dataset/0ff64070-c95b-4962-9d99-09d989d43f75/resource/843fb265-6f80-4d86-ae41-ef89b6daff15/download/wfp_food_prices_slv.csv",
+   "modified": "2026-12-06T09:08:51.966885",
+   "license": "Creative Commons Attribution for Intergovernmental Organisations (CC BY-IGO)",
+   "sha256": "99c487ac2f35789643a3d8886150382ee8cf6b6b76cbfc30b29cb7d3c110a27f",
+   "rows": 7874,
+   "first_date": "2005-01-15",
+   "last_date": "2026-11-15"
+  },
+  "Perú": {
+   "file": "per.csv",
+   "resource_id": "4d3a99c9-da1f-4e09-b5ed-c35096d75960",
+   "name": "Peru - Food Prices",
+   "dataset": "Peru - Food Prices",
+   "source_url": "https://data.humdata.org/dataset/120e668e-d3d5-4689-b05b-7ec85e8cfd8e/resource/4d3a99c9-da1f-4e09-b5ed-c35096d75960/download/wfp_food_prices_per.csv",
+   "modified": "2026-11-04T01:33:28.326306",
+   "license": "Creative Commons Attribution for Intergovernmental Organisations (CC BY-IGO)",
+   "sha256": "57b026671f36be23fad013f52f5edd2014e978a9f9a18357626f36f35c08ca3e",
+   "rows": 3896,
+   "first_date": "1995-01-15",
+   "last_date": "2022-06-15"
+  },
+  "República Dominicana": {
+   "file": "dom.csv",
+   "resource_id": "5130ba8c-cb6f-412a-a300-6d731678409c",
+   "name": "Dominican Republic - Food Prices",
+   "dataset": "Dominican Republic - Food Prices",
+   "source_url": "https://data.humdata.org/dataset/e5d8459f-f7f4-4364-878c-2f14b5e534de/resource/5130ba8c-cb6f-412a-a300-6d731678409c/download/wfp_food_prices_dom.csv",
+   "modified": "2026-11-02T12:45:33.374185",
+   "license": "Creative Commons Attribution for Intergovernmental Organisations (CC BY-IGO)",
+   "sha256": "1c18fd4a07560688a0f6e699caf135ed5c1fdb2b4f6240e390bc3d737ff7b826",
+   "rows": 2592,
+   "first_date": "2006-01-15",
+   "last_date": "2025-02-15"
+  },
+  "Panamá": {
+   "file": "pan.csv",
+   "resource_id": "38146ef5-97d1-4329-b536-2bf01113374b",
+   "name": "Panama - Food Prices",
+   "dataset": "Panama - Food Prices",
+   "source_url": "https://data.humdata.org/dataset/91dfd442-475a-4368-811e-a1a73758df22/resource/38146ef5-97d1-4329-b536-2bf01113374b/download/wfp_food_prices_pan.csv",
+   "modified": "2026-11-04T01:33:25.152089",
+   "license": "Creative Commons Attribution for Intergovernmental Organisations (CC BY-IGO)",
+   "sha256": "2decef3fa033716c1fcd862d2cd33d33db26c6844dd4708cdc58724a11754a7c",
+   "rows": 2329,
+   "first_date": "2006-01-15",
+   "last_date": "2022-06-15"
+  }
+ }
+}
