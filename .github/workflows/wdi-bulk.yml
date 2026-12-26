@@ -1,20 +1,31 @@
-name: WDI bulk recovery
+name: World Bank WDI recovery and publication
 on:
   push:
+    branches: [main]
     paths:
       - .github/workflows/wdi-bulk.yml
       - scripts/wdi_bulk.py
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
+concurrency:
+  group: wdi-snapshot
+  cancel-in-progress: false
 jobs:
   recover:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - run: python3 scripts/wdi_bulk.py
-      - uses: actions/upload-artifact@v4
-        with:
-          name: verified-wdi-snapshot
-          path: verification/wdi-snapshot.json
-          if-no-files-found: error
+      - name: Download, verify coverage and compare with the published snapshot
+        shell: bash
+        run: python3 scripts/wdi_bulk.py 2>&1 | tee log.txt || { echo "::error::$(tail -1 log.txt | cut -c1-400)"; exit 1; }
+      - name: Publish only new or revised observations
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/data/wdi-snapshot.json
+          git diff --cached --quiet && exit 0
+          git commit -m 'Update World Bank WDI snapshot'
+          git pull --rebase origin main
+          git push origin HEAD:main
