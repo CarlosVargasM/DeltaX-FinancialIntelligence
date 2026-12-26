@@ -4,7 +4,7 @@ metrics={'NV.AGR.TOTL.ZS','NV.AGR.TOTL.CD','NV.AGR.TOTL.KD.ZG','AG.PRD.CROP.XD',
 url='https://databank.worldbank.org/data/download/WDI_CSV.zip'
 with urllib.request.urlopen(url,timeout=120) as r: raw=r.read()
 now=datetime.datetime.now(datetime.timezone.utc)
-values={m:{c:{} for c in codes} for m in metrics}
+values={m:{c:{} for c in sorted(codes)} for m in sorted(metrics)}
 with zipfile.ZipFile(io.BytesIO(raw)) as z:
  name=next(n for n in z.namelist() if n.rsplit('/',1)[-1]=='WDICSV.csv')
  with z.open(name) as f:
@@ -21,5 +21,9 @@ with zipfile.ZipFile(io.BytesIO(raw)) as z:
 coverage={m:{c:len(v) for c,v in a.items()} for m,a in values.items()}
 print(json.dumps(coverage),flush=True)
 if not all(n>0 for a in coverage.values() for n in a.values()):raise RuntimeError('Incomplete WDI coverage')
-p=pathlib.Path('verification/wdi-snapshot.json');p.parent.mkdir(exist_ok=True)
-p.write_text(json.dumps({'source':'World Bank WDI bulk CSV','url':url,'retrievedAt':now.isoformat(),'sha256':hashlib.sha256(raw).hexdigest(),'values':values,'coverage':coverage},ensure_ascii=False))
+p=pathlib.Path('docs/data/wdi-snapshot.json')
+old=json.loads(p.read_text(encoding='utf-8'))['values'] if p.exists() else {}
+lost=[(m,c,y) for m,a in old.items() if m in metrics for c,v in a.items() if c in codes for y in v if y not in values[m][c]]
+if lost:raise RuntimeError('Published observations missing in the new archive: '+str(lost[:5]))
+if values==old:print('No changes in WDI')
+else:p.write_text(json.dumps({'source':'World Bank WDI bulk CSV','url':url,'retrievedAt':now.isoformat(),'sha256':hashlib.sha256(raw).hexdigest(),'values':values,'coverage':coverage},ensure_ascii=False),encoding='utf-8')
