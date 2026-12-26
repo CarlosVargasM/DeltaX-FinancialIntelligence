@@ -63,3 +63,7 @@ footer summary{cursor:pointer;color:#ffb649;list-style-position:inside}
 .dx-tag{display:block;font-size:9px;font-weight:bold;letter-spacing:.03em}.dx-cell-tag{color:inherit!important;font-weight:bold}.matrix td.dx-critical,.matrix td.dx-warning{background:#331e24}.matrix td.dx-watch{background:#29251b}.matrix td.dx-positive{background:#142922}
 
 #chartInteractive{flex:1;min-height:0;width:100%}#chartMode{flex:none;margin-bottom:3px}#mapLegend{min-height:17px;line-height:1.2}#map .leaflet-control-attribution{font-size:8px}
+/* The territory selector uses one row, not a cell of the grid. */
+[data-dx-cooperative]{grid-column:1/-1;flex:none;min-height:auto;overflow:visible;flex-direction:row}main:has(>[data-dx-cooperative]){grid-template-rows:max-content;grid-auto-rows:minmax(240px,1fr);overflow:auto}
+/* Narrow screens: one panel under another with a readable height. */
+@media(max-width:700px){html,body{height:auto;overflow:visible}body{min-height:100dvh}main,.grid{display:flex;flex-direction:column;flex:none;overflow:visible}main>section,.grid>section{flex:none;overflow:auto}#tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.chart,#map,#chart,#chartInteractive,#productionChart,#preview{flex:none;height:280px;min-height:0}.scroll,#bars,#signals{flex:none;max-height:60vh}form{flex:none}}

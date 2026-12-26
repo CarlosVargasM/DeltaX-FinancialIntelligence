@@ -1,0 +1,33 @@
+name: WFP food prices
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/wfp-prices.yml
+      - scripts/wfp_prices.py
+  schedule:
+    - cron: '20 7 9 * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: wfp-prices
+  cancel-in-progress: false
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download, verify coverage and keep the published files when nothing changed
+        shell: bash
+        run: python3 scripts/wfp_prices.py 2>&1 | tee log.txt || { echo "::error::$(tail -1 log.txt | cut -c1-400)"; exit 1; }
+      - name: Publish only new or revised observations
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/data/wfp
+          git diff --cached --quiet && exit 0
+          git commit -m 'Update WFP food prices'
+          git pull --rebase origin main
+          git push origin HEAD:main

@@ -23,7 +23,7 @@ $('hdx-load').addEventListener('click',async()=>{
  try{while(true){const next=await reader.read();if(next.done)break;content+=decoder.decode(next.value,{stream:true});}content+=decoder.decode();}finally{await reader.cancel();}
  if(token!==revision)return;
  rows=priceRows(parseCsv(content,['date','market','commodity','unit','currency','pricetype','priceflag','price']),iso[catalog.country]);
- provenance={country:catalog.country,source:catalog.source,resource:resource.id,url:resource.url,retrieved_at:new Date().toISOString()};
+ provenance={country:catalog.country,source:catalog.source,resource:resource.id,url:resource.source_url,retrieved_at:catalog.retrieved_at};
  for(const row of rows){const tr=document.createElement('tr');for(const v of Object.values(row)){const td=document.createElement('td');td.textContent=v;tr.append(td);}$('hdx-rows').append(tr);}
  $('hdx-status').textContent=rows.length+' registros válidos. Precios publicados, no ofertas de compra ni precios en finca.';$('hdx-export').disabled=!rows.length;
  }catch(e){if(token===revision)$('hdx-status').textContent='Consulta no completada: '+e.message;}
