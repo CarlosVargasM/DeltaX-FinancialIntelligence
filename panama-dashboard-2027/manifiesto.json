@@ -2,6 +2,21 @@
  "fecha": "2027-01-01",
  "archivos": [
   {
+   "archivo": "LICENCIA-DATOS.md",
+   "bytes": 356,
+   "sha256": "ce9278218e5649d3010a7cb3dd7cfe4dbc845e6a0940313a4b217f2f8ba28032"
+  },
+  {
+   "archivo": "consumo/README.md",
+   "bytes": 391,
+   "sha256": "c3a75c113364a8b14777de137bf7957bcfd408aef34d705d981fd93ac8e5f838"
+  },
+  {
+   "archivo": "consumo/precio_pesca.csv",
+   "bytes": 2544,
+   "sha256": "f11410d04d5426a94633b49966e57f1d345af0fa08b80a87454892a0102044a6"
+  },
+  {
    "archivo": "datos/precio_pesca.json",
    "bytes": 1763,
    "sha256": "58e976aff4580eb47417d0e5ed3aa604824ae0436309186bd46b2d224abe5f69"
@@ -10,11 +25,6 @@
    "archivo": "programas/precio_pesca.py",
    "bytes": 1368,
    "sha256": "925e43b805ceb8dcd3e29653fe91f45ded3cb8c5629ce6bec71b3d7570c1c95f"
-  },
-  {
-   "archivo": "consumo/precio_pesca.csv",
-   "bytes": 2544,
-   "sha256": "f11410d04d5426a94633b49966e57f1d345af0fa08b80a87454892a0102044a6"
   }
  ]
 }
