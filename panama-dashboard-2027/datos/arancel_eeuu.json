@@ -1,0 +1,6 @@
+{"schema":"deltax.arancel/1","partida":"0901.11.00, café sin tostar ni descafeinar","origen":"El Salvador","base_pct":0,"adicional_pct":0,"adicional_general_pct":10,"desde":"2026-07-24","consultado":"2026-12-31",
+"fuentes":[
+{"que":"Tasa general: libre","doc":"HTS de Estados Unidos, capítulo 9","url":"https://hts.usitc.gov/reststop/file?release=currentRelease&filename=Chapter+9"},
+{"que":"10 % a productos de El Salvador, salvo los anexos; el anexo lista 0901.11.00","doc":"Federal Register 91 FR 47318, documento 2026-15181, 28 de julio de 2026","url":"https://www.federalregister.gov/documents/2026/07/28/2026-15181/notice-of-actions-in-section-301-investigations-of-acts-policies-and-practices-of-various-economies"},
+{"que":"Confirma la exención del café","doc":"National Coffee Association, 24 de julio de 2026","url":"https://www.ncausa.org/NCA-applauds-exemption-of-coffee-from-Section-301-tariffs-on-forced-labor-policies"}],
+"limite":"El sitio del Federal Register no permite descargar el anexo de forma automática: se leyó por extractos de su buscador y se contrastó con la asociación del sector. No se halló un aviso posterior sobre El Salvador. Confirmar con un agente de aduana antes de embarcar."}

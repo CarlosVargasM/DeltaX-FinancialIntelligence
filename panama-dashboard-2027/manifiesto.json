@@ -3,8 +3,8 @@
  "archivos": [
   {
    "archivo": "LICENCIA-DATOS.md",
-   "bytes": 356,
-   "sha256": "ce9278218e5649d3010a7cb3dd7cfe4dbc845e6a0940313a4b217f2f8ba28032"
+   "bytes": 718,
+   "sha256": "46e41bfac11a817f521269b86bfa6de685fdc8e1eb157a58d8dc368f8461b0de"
   },
   {
    "archivo": "consumo/README.md",
@@ -17,14 +17,34 @@
    "sha256": "f11410d04d5426a94633b49966e57f1d345af0fa08b80a87454892a0102044a6"
   },
   {
+   "archivo": "datos/arancel_eeuu.json",
+   "bytes": 1224,
+   "sha256": "ebd54d85b2f289768884423c8fe3cf7e2d1ef7e392b6539c5b7b1013ffbedcdb"
+  },
+  {
+   "archivo": "datos/flete_eeuu.json",
+   "bytes": 734,
+   "sha256": "28f3ec87de5c45437c19e06b245fe38f495e63b1c551683bedc0c9bc13c8ddc9"
+  },
+  {
    "archivo": "datos/precio_pesca.json",
    "bytes": 1763,
    "sha256": "58e976aff4580eb47417d0e5ed3aa604824ae0436309186bd46b2d224abe5f69"
   },
   {
+   "archivo": "datos/precios_mercado.json",
+   "bytes": 102343,
+   "sha256": "3420d57012049b674260ab10693895625d54b6715f32f195761f11cf994cc4b3"
+  },
+  {
    "archivo": "programas/precio_pesca.py",
    "bytes": 1368,
    "sha256": "925e43b805ceb8dcd3e29653fe91f45ded3cb8c5629ce6bec71b3d7570c1c95f"
+  },
+  {
+   "archivo": "programas/precios_mercado.py",
+   "bytes": 1146,
+   "sha256": "e89444ff6d2197cdec81943d30952ec1a398943e1323d789d2c3f4a513586583"
   }
  ]
 }

@@ -1,0 +1,32 @@
+{
+ "fuente": "UN Comtrade, importaciones de Estados Unidos de café sin tostar (090111) desde El Salvador",
+ "url": "https://comtradeapi.un.org/",
+ "consulta": "2026-12-31",
+ "metodo": "(valor CIF − valor FOB) / kilos netos",
+ "anos": {
+  "2025": {
+   "cif_usd": 92651477.0,
+   "fob_usd": 91409219.0,
+   "kg": 12361548.0,
+   "flete_seguro_usd_kg": 0.1005
+  },
+  "2024": {
+   "cif_usd": 61882245.0,
+   "fob_usd": 60598001.0,
+   "kg": 11948332.0,
+   "flete_seguro_usd_kg": 0.1075
+  },
+  "2023": {
+   "cif_usd": 66344099.0,
+   "fob_usd": 64819253.0,
+   "kg": 12942373.0,
+   "flete_seguro_usd_kg": 0.1178
+  },
+  "2022": {
+   "cif_usd": 81224558.0,
+   "fob_usd": 78374872.0,
+   "kg": 14815845.0,
+   "flete_seguro_usd_kg": 0.1923
+  }
+ }
+}
