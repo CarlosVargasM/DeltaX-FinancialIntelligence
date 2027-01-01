@@ -10,6 +10,11 @@
    "archivo": "programas/precio_pesca.py",
    "bytes": 1368,
    "sha256": "925e43b805ceb8dcd3e29653fe91f45ded3cb8c5629ce6bec71b3d7570c1c95f"
+  },
+  {
+   "archivo": "consumo/precio_pesca.csv",
+   "bytes": 2544,
+   "sha256": "f11410d04d5426a94633b49966e57f1d345af0fa08b80a87454892a0102044a6"
   }
  ]
 }
