@@ -1,0 +1,15 @@
+{
+ "fecha": "2027-01-01",
+ "archivos": [
+  {
+   "archivo": "datos/precio_pesca.json",
+   "bytes": 1763,
+   "sha256": "58e976aff4580eb47417d0e5ed3aa604824ae0436309186bd46b2d224abe5f69"
+  },
+  {
+   "archivo": "programas/precio_pesca.py",
+   "bytes": 1368,
+   "sha256": "925e43b805ceb8dcd3e29653fe91f45ded3cb8c5629ce6bec71b3d7570c1c95f"
+  }
+ ]
+}
